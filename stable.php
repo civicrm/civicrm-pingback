@@ -83,7 +83,8 @@ function flood_control_check() {
  */
 function process_post_request() {
   // Save to stats table
-  $id = SQL::insert('stats', $_REQUEST);
+  $stats = SQL::filterRecord('stats', $_REQUEST);
+  $id = SQL::insert('stats', $stats);
 
   // Save to entities and extensions tables
   foreach (array('entities', 'extensions') as $table) {
@@ -99,7 +100,8 @@ function process_post_request() {
  */
 function process_get_request() {
   // Save to stats table
-  $id = SQL::insert('stats', $_REQUEST);
+  $stats = SQL::filterRecord('stats', $_REQUEST);
+  $id = SQL::insert('stats', $stats);
 
   // Save to entities table
   $entities = array(

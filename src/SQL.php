@@ -34,6 +34,28 @@ class SQL {
   }
 
   /**
+   * Filter the values in `$record` to only include kes that are well-defined
+   * for the target table.
+   *
+   * @param string $table
+   *   Ex: 'stats'
+   * @param array $record
+   *   Ex: ['uf' => 'Drupal', 'bogus' => 'foo', 'PHP" => '8.9.10']
+   * @return array
+   *   Ex: ['uf' => 'Drupal', 'PHP" => '8.9.10'
+   */
+  public static function filterRecord(string $table, array $record): array {
+    $fields = SQL::getFields($table);
+    $result = [];
+    foreach ($record as $field => $value) {
+      if (isset($fields[$field])) {
+        $result[$field] = $value;
+      }
+    }
+    return $result;
+  }
+
+  /**
    * Insert a record into SQL.
    *
    * NOTE: This has a very peculiar behavior, where it quietly prefilters the `$record`
