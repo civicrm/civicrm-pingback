@@ -4,6 +4,8 @@ namespace Pingback;
 
 class SQL {
 
+  static $cache = [];
+
   /**
    * Returns available fields and their data type from table schema
    * @param string $table
@@ -11,6 +13,10 @@ class SQL {
    */
   public static function getFields(string $table): array {
     global $link;
+
+    if (isset(self::$cache[__FUNCTION__][$table])) {
+      return self::$cache[__FUNCTION__][$table];
+    }
 
     $info = [];
     $res = mysqli_query($link, "DESCRIBE $table");
@@ -21,6 +27,8 @@ class SQL {
       }
       $info[$row['Field']] = strpos($row['Type'], 'int') !== FALSE ? 'int' : 'text';
     }
+
+    self::$cache[__FUNCTION__][$table] = $info;
     return $info;
   }
 
