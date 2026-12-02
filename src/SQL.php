@@ -10,6 +10,7 @@ class SQL {
    * Returns available fields and their data type from table schema
    * @param string $table
    * @return array
+   *   Ex: ['id' => 'int', 'uf' => 'text']
    */
   public static function getFields(string $table): array {
     global $link;
