@@ -40,6 +40,7 @@ class PingbackSubmission {
   public static function parsePostRequest(): PingbackSubmission {
     $pingback = new PingbackSubmission();
     $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
     $pingback->entities = $_POST['entities'] ?? [];
     $pingback->extensions = $_POST['extensions'] ?? [];
     return $pingback;
@@ -52,6 +53,7 @@ class PingbackSubmission {
   public static function parseGetRequest(): PingbackSubmission {
     $pingback = new PingbackSubmission();
     $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
 
     $entityTypes = [
       'Activity', 'Case', 'Contact', 'Contribution', 'ContributionPage',

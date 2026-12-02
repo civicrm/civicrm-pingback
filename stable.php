@@ -27,7 +27,6 @@ catch (\Throwable $e) {
 function main() {
   verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
 
-  \Pingback\GeoIP::injectIsoCode();
   $pingback = PingbackSubmission::parseRequest();
 
   if (!\Pingback\SQL::link()) {
