@@ -19,8 +19,6 @@ class DataRecorderTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    require __DIR__ . '/../config.php';
-
     $baseUrl = $testBaseUrl ?? $GLOBALS['testBaseUrl'] ?? null;
     $this->assertNotEmpty($baseUrl, 'testBaseUrl must be defined in config.php');
     $this->testBaseUrl = rtrim($baseUrl, '/');
