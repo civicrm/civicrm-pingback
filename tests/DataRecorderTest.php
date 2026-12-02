@@ -118,6 +118,7 @@ class DataRecorderTest extends TestCase {
     $params['sid'] = $randomSid;
     $params['hash'] = $randomHash;
     $params['format'] = 'json';
+    $params['ext_foo.bar'] = '1.2.3';
 
     $url = $this->testBaseUrl . '/stable.php?' . http_build_query($params);
     $response = $this->makeRequest('GET', $url);
@@ -150,12 +151,16 @@ class DataRecorderTest extends TestCase {
     $this->assertNotEmpty($entities, 'Entities records should be created in entities table');
     $this->assertCount(20, $entities);
 
-    // Verify extensions table is empty for legacy GET request
+    // Verify DB recording in extensions table
     $stmtExt = $this->pdo->prepare('SELECT * FROM extensions WHERE stat_id = :stat_id');
     $stmtExt->execute([':stat_id' => $statId]);
     $extensions = $stmtExt->fetchAll();
 
-    $this->assertEmpty($extensions, 'Extensions table should be empty for legacy GET request');
+    $this->assertNotEmpty($extensions, 'Extensions records should be created in extensions table');
+    $this->assertCount(1, $extensions);
+    $this->assertEquals('foo.bar', $extensions[0]['name']);
+    $this->assertEquals(1, $extensions[0]['enabled']);
+    $this->assertEquals('1.2.3', $extensions[0]['version']);
 
     // Clean up test records
     $this->cleanupStatRecord($statId);

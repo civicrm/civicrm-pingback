@@ -72,6 +72,19 @@ class PingbackSubmission {
     }
     $pingback->entities = $entityStats;
     $pingback->extensions = [];
+
+    // The following notation is not historically used, but it can be handy for devPreview.
+    // "?ext_foobar=1.2.3&ext_org.example.whizbang=4.5.6"
+    if (preg_match_all('/(?:^|&)ext_([^=]+)=([^&]*)/', $_SERVER['QUERY_STRING'], $matches, PREG_SET_ORDER)) {
+      foreach ($matches as $match) {
+        $pingback->extensions[] = [
+          'name' => urldecode($match[1]),
+          'enabled' => 1,
+          'version' => urldecode($match[2]),
+        ];
+      }
+    }
+
     return $pingback;
   }
 
