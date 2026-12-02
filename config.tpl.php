@@ -21,3 +21,15 @@ $verbose = FALSE;
 global $clearCache;
 $clearCache = 'echo "FIXME: Define clearCache options in config.php"';
 // $clearCache = 'curl -H "Content-Type: application/json" -X POST --data \'{"key": "FIXME"}\' https://civicrm.org/flushcache';
+
+// # ========================================================================================
+// # Test Setup
+
+// # For end-to-end tests, how can we can pingback to this instance?
+// global $testBaseUrl;
+// $testBaseUrl = 'https://FIXME.example.com';
+
+// # When developing on localhost, you may want to simulate an interesting IP to ensure that GeoIP lookup works.
+// if (!isset($_SERVER['REMOTE_ADDR']) || $_SERVER['REMOTE_ADDR'] === '127.0.0.1') {
+//   $_SERVER['REMOTE_ADDR'] = gethostbyname('civicrm.org');
+// }
