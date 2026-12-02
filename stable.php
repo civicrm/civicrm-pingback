@@ -4,7 +4,7 @@
  *        Display current stable version
  */
 require_once 'vendor/autoload.php';
-use Pingback\SQL;
+use Pingback\PingbackSubmission;
 
 // ------ Configuration options ------
 $user = $pass = FALSE;
@@ -38,11 +38,11 @@ function main() {
     if (flood_control_check()) {
       if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
         verbose_log("Record POST request");
-        process_post_request();
+        PingbackSubmission::parsePostRequest()->save();
       }
       else {
         verbose_log("Record GET request");
-        process_get_request();
+        PingbackSubmission::parseGetRequest()->save();
       }
     }
     else {
@@ -87,54 +87,6 @@ function flood_control_check() {
     return FALSE;
   }
   return TRUE;
-}
-
-/**
- * CiviCRM 4.3 and later sends a POST request in array format
- * Which includes stats on installed components/extensions
- */
-function process_post_request() {
-  // Save to stats table
-  $stats = SQL::filterRecord('stats', $_REQUEST);
-  $id = SQL::insert('stats', $stats);
-
-  // Save to entities and extensions tables
-  foreach (['entities', 'extensions'] as $table) {
-    if (!empty($_POST[$table])) {
-      $entityStats = array_map(fn($r) => ['stat_id' => $id] + $r, $_POST[$table]);
-      SQL::insertMultiple($table, $entityStats);
-    }
-  }
-}
-
-/**
- * CiviCRM 4.2 and earlier sent all params in the url of a GET request
- * It did not report on installed components/extensions
- */
-function process_get_request() {
-  // Save to stats table
-  $stats = SQL::filterRecord('stats', $_REQUEST);
-  $id = SQL::insert('stats', $stats);
-
-  // Reformat legacy-style params
-  $entityTypes = [
-    'Activity', 'Case', 'Contact', 'Contribution', 'ContributionPage',
-    'ContributionProduct', 'Discount', 'Event', 'Friend', 'Grant', 'Mailing', 'Membership',
-    'MembershipBlock', 'Participant', 'Pledge', 'PledgeBlock', 'PriceSetEntity',
-    'Relationship', 'UFGroup', 'Widget',
-  ];
-  $entityStats = [];
-  foreach ($entityTypes as $name) {
-    if (isset($_GET[$name])) {
-      $entityStats[] = [
-        'name' => $name,
-        'size' => $_GET[$name],
-        'stat_id' => $id,
-      ];
-    }
-  }
-
-  SQL::insertMultiple('entities', $entityStats);
 }
 
 /**
