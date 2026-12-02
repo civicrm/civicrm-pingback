@@ -25,13 +25,10 @@ catch (\Throwable $e) {
 }
 
 function main() {
-  global $dbhost, $user, $pass, $dbname, $dbport, $link;
-  $link = @mysqli_connect($dbhost, $user, $pass, $dbname, $dbport);
-
   verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
 
   $options = [];
-  if (!$link) {
+  if (!\Pingback\SQL::link()) {
     error_log("Cannot record request: Database not available");
   }
   elseif (!empty($_REQUEST['sid']) || !empty($_REQUEST['hash'])) {
@@ -69,7 +66,7 @@ function verbose_log($message) {
  * @return bool - true if this site hasn't pinged us today
  */
 function flood_control_check() {
-  global $link;
+  $link = \Pingback\SQL::link();
   $sid = !empty($_REQUEST['sid']) ? $_REQUEST['sid'] : 'EMPTYSID';
   $sql = "SELECT id, time FROM `stats`
     WHERE (`hash` = '" . mysqli_real_escape_string($link, $_REQUEST['hash']) . "' OR `sid` = '" . mysqli_real_escape_string($link, $sid) . "')

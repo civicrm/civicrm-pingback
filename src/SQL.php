@@ -7,17 +7,30 @@ class SQL {
   public static array $cache = [];
 
   /**
+   * Get a reference to the MySQL connection (if available).
+   * )
+   * @return \mysqli|false
+   */
+  public static function link(): \mysqli|false {
+    global $dbhost, $user, $pass, $dbname, $dbport;
+    if (!isset(static::$cache[__FUNCTION__])) {
+      static::$cache[__FUNCTION__] = @mysqli_connect($dbhost, $user, $pass, $dbname, $dbport);
+    }
+    return static::$cache[__FUNCTION__];
+  }
+
+  /**
    * Returns available fields and their data type from table schema
    * @param string $table
    * @return array
    *   Ex: ['id' => 'int', 'uf' => 'text']
    */
   public static function getFields(string $table): array {
-    global $link;
-
     if (isset(self::$cache[__FUNCTION__][$table])) {
       return self::$cache[__FUNCTION__][$table];
     }
+
+    $link = static::link();
 
     $info = [];
     $res = mysqli_query($link, "DESCRIBE $table");
@@ -66,7 +79,7 @@ class SQL {
    * @return int|string
    */
   public static function insert(string $table, array $record) {
-    global $link;
+    $link = static::link();
 
     $fields = SQL::getFields($table);
     $params = SQL::formatParams($fields, $record);
@@ -102,7 +115,7 @@ class SQL {
    * @return array
    */
   protected static function formatParams($fields, $input, $pad = FALSE) {
-    global $link;
+    $link = static::link();
 
     $params = [];
     foreach ($fields as $field => $type) {
