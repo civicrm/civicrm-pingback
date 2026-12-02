@@ -60,6 +60,11 @@ class DataRecorderTest extends TestCase {
 
     $this->assertEquals(200, $response['statusCode'], 'POST request to stable.php should return HTTP 200');
 
+    $expectResponseKeys = ['patch', 'upgrade'];
+    $parsedResponse = json_decode($response['body'], TRUE, JSON_THROW_ON_ERROR);
+    $actualResponseKeys = array_keys($parsedResponse);
+    $this->assertEquals([], array_diff($actualResponseKeys, $expectResponseKeys), "Response has unexpected keys");
+
     // Verify DB recording in stats table
     $stmt = $this->pdo->prepare('SELECT * FROM stats WHERE sid = :sid');
     $stmt->execute([':sid' => $randomSid]);
@@ -71,6 +76,9 @@ class DataRecorderTest extends TestCase {
     $this->assertEquals('8.3.36', $stat['PHP']);
     $this->assertEquals('8.0.42', $stat['MySQL']);
     $this->assertEquals('en_US', $stat['lang']);
+
+    $this->assertNotEmpty($stat['geoip_isoCode'], 'Should resolve a country based on source IP');
+    // TIP: For unit-tests, check `config.tpl.php` for suggestions on how to mock GeoIP lookup.
 
     $statId = (int) $stat['id'];
 
@@ -115,6 +123,9 @@ class DataRecorderTest extends TestCase {
     $response = $this->makeRequest('GET', $url);
 
     $this->assertEquals(200, $response['statusCode'], 'GET request to stable.php should return HTTP 200');
+
+    $parsedResponse = json_decode($response['body'], TRUE, JSON_THROW_ON_ERROR);
+    $this->assertEquals('5.75.0', $parsedResponse['5.75']['releases'][0]['version']);
 
     // Verify DB recording in stats table
     $stmt = $this->pdo->prepare('SELECT * FROM stats WHERE sid = :sid');
