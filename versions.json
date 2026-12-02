@@ -2970,6 +2970,11 @@
                 "version": "6.20.2",
                 "date": "2026-11-24",
                 "message": "Fix regressions in Batch Search, Full Text Search, CiviMember, MariaDB 12.3 Compatability and country table db upgrade issue"
+            },
+            {
+                "version": "6.20.3",
+                "date": "2026-12-01",
+                "message": "Fix regressions in CiviContribute, CiviEvent, MariaDB compatability, Message Admin and Export"
             }
         ]
     }
