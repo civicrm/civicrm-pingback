@@ -36,14 +36,8 @@ function main() {
   elseif (!empty($_REQUEST['sid']) || !empty($_REQUEST['hash'])) {
     \Pingback\GeoIP::injectIsoCode();
     if (flood_control_check()) {
-      if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
-        verbose_log("Record POST request");
-        PingbackSubmission::parsePostRequest()->save();
-      }
-      else {
-        verbose_log("Record GET request");
-        PingbackSubmission::parseGetRequest()->save();
-      }
+      verbose_log("Record request");
+      PingbackSubmission::parseRequest()->save();
     }
     else {
       verbose_log("Cannot record request: Recent data already recorded.");

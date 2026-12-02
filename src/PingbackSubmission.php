@@ -24,6 +24,15 @@ class PingbackSubmission {
 
   public ?int $id;
 
+  public static function parseRequest(): PingbackSubmission {
+    if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
+      return PingbackSubmission::parsePostRequest();
+    }
+    else {
+      return PingbackSubmission::parseGetRequest();
+    }
+  }
+
   /**
    * CiviCRM 4.3 and later sends a POST request in array format
    * Which includes stats on installed components/extensions
