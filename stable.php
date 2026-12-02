@@ -23,6 +23,7 @@ if (!$link) {
   error_log("Cannot record request: Database not available");
 }
 elseif (!empty($_REQUEST['sid']) || !empty($_REQUEST['hash'])) {
+  \Pingback\GeoIP::injectIsoCode();
   if (flood_control_check()) {
     if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
       verbose_log("Record POST request");
@@ -131,7 +132,6 @@ function insert_stats() {
   global $link;
 
   $fields = get_fields('stats');
-  \Pingback\GeoIP::injectIsoCode();
   $params = format_params($fields, $_REQUEST);
   $sql = insert_clause('stats', $params) . 'VALUES (' . implode(', ', $params) . ')';
   if (!mysqli_query($link, $sql)) {
