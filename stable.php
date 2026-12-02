@@ -27,19 +27,19 @@ catch (\Throwable $e) {
 function main() {
   verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
 
-  $options = [];
+  \Pingback\GeoIP::injectIsoCode();
+  $pingback = PingbackSubmission::parseRequest();
+
   if (!\Pingback\SQL::link()) {
     error_log("Cannot record request: Database not available");
   }
   elseif (!empty($_REQUEST['sid']) || !empty($_REQUEST['hash'])) {
-    \Pingback\GeoIP::injectIsoCode();
     if (flood_control_check()) {
       verbose_log("Record request");
-      $options['pingback'] = PingbackSubmission::parseRequest()->save();
+      $pingback->save();
     }
     else {
       verbose_log("Cannot record request: Recent data already recorded.");
-      $options['pingback'] = PingbackSubmission::parseRequest();
     }
   }
   else {
@@ -47,6 +47,7 @@ function main() {
     error_log("Cannot record request: No sid or hash provided");
   }
 
+  $options = ['pingback' => $pingback];
   create_response(\Symfony\Component\HttpFoundation\Request::createFromGlobals(), $options)->send();
 }
 
