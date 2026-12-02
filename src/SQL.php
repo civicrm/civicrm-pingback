@@ -75,7 +75,12 @@ class SQL {
       file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
     }
     return mysqli_insert_id($link);
+  }
 
+  public static function insertMultiple(string $table, array $records): void {
+    foreach ($records as $record) {
+      self::insert($table, $record);
+    }
   }
 
   /**

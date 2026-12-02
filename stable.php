@@ -99,9 +99,10 @@ function process_post_request() {
   $id = SQL::insert('stats', $stats);
 
   // Save to entities and extensions tables
-  foreach (array('entities', 'extensions') as $table) {
+  foreach (['entities', 'extensions'] as $table) {
     if (!empty($_POST[$table])) {
-      insert_children($table, $_POST[$table], $id);
+      $entityStats = array_map(fn($r) => ['stat_id' => $id] + $r, $_POST[$table]);
+      SQL::insertMultiple($table, $entityStats);
     }
   }
 }
@@ -115,42 +116,26 @@ function process_get_request() {
   $stats = SQL::filterRecord('stats', $_REQUEST);
   $id = SQL::insert('stats', $stats);
 
-  // Save to entities table
-  $entities = array(
+  // Reformat legacy-style params
+  $entityTypes = [
     'Activity', 'Case', 'Contact', 'Contribution', 'ContributionPage',
     'ContributionProduct', 'Discount', 'Event', 'Friend', 'Grant', 'Mailing', 'Membership',
     'MembershipBlock', 'Participant', 'Pledge', 'PledgeBlock', 'PriceSetEntity',
     'Relationship', 'UFGroup', 'Widget',
-  );
-  $params = array();
-  // Reformat legacy-style params
-  foreach ($entities as $name) {
+  ];
+  $entityStats = [];
+  foreach ($entityTypes as $name) {
     if (isset($_GET[$name])) {
-      $params[] = array(
+      $entityStats[] = [
         'name' => $name,
         'size' => $_GET[$name],
-      );
+        'stat_id' => $id,
+      ];
     }
   }
-  // Run query if there is data to insert
-  if ($params) {
-    insert_children('entities', $params, $id);
-  }
-}
 
-/**
- * Insert the child records
- * @param string $table - table name
- * @param array $data
- *   Ex: [0 => ['name' => 'Case', 'size' => 10]]
- * @param int $id - primary record id
- */
-function insert_children($table, $data, $id) {
-  foreach ($data as $input) {
-    SQL::insert($table, [...$input, 'stat_id' => $id]);
-  }
+  SQL::insertMultiple('entities', $entityStats);
 }
-
 
 /**
  * Output version info in requested format
