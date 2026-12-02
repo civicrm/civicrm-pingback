@@ -25,6 +25,29 @@ class SQL {
   }
 
   /**
+   * Insert a record into SQL.
+   *
+   * NOTE: This has a very peculiar behavior, where it quietly prefilters the `$record`
+   * to focus on real SQL fields. If you have other fields, they are ignored.
+   *
+   * @param string $table
+   * @param array $record
+   * @return int|string
+   */
+  public static function insert(string $table, array $record) {
+    global $link;
+
+    $fields = SQL::getFields($table);
+    $params = format_params($fields, $record);
+    $sql = SQL::insertClause($table, $params) . 'VALUES (' . implode(', ', $params) . ')';
+    if (!mysqli_query($link, $sql)) {
+      file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
+    }
+    return mysqli_insert_id($link);
+
+  }
+
+  /**
    * Build the insert clause of the sql query
    * @param string $table
    * @param array $fields

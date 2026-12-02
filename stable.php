@@ -83,7 +83,7 @@ function flood_control_check() {
  */
 function process_post_request() {
   // Save to stats table
-  $id = insert_stats();
+  $id = SQL::insert('stats', $_REQUEST);
 
   // Save to entities and extensions tables
   foreach (array('entities', 'extensions') as $table) {
@@ -99,7 +99,7 @@ function process_post_request() {
  */
 function process_get_request() {
   // Save to stats table
-  $id = insert_stats();
+  $id = SQL::insert('stats', $_REQUEST);
 
   // Save to entities table
   $entities = array(
@@ -122,22 +122,6 @@ function process_get_request() {
   if ($params) {
     insert_children('entities', $params, $id);
   }
-}
-
-/**
- * Insert the primary record into the stats table
- * @return int - primary record id
- */
-function insert_stats() {
-  global $link;
-
-  $fields = SQL::getFields('stats');
-  $params = format_params($fields, $_REQUEST);
-  $sql = SQL::insertClause('stats', $params) . 'VALUES (' . implode(', ', $params) . ')';
-  if (!mysqli_query($link, $sql)) {
-    file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
-  }
-  return mysqli_insert_id($link);
 }
 
 /**
