@@ -47,7 +47,7 @@ class SQL {
     global $link;
 
     $fields = SQL::getFields($table);
-    $params = format_params($fields, $record);
+    $params = SQL::formatParams($fields, $record);
     $sql = SQL::insertClause($table, $params) . 'VALUES (' . implode(', ', $params) . ')';
     if (!mysqli_query($link, $sql)) {
       file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
@@ -64,6 +64,34 @@ class SQL {
    */
   public static function insertClause($table, $fields) {
     return "INSERT INTO `$table` (`" . implode('`, `', array_keys($fields)) . '`) ';
+  }
+
+  /**
+   * Build a list of sanitized params ready for insert
+   *
+   * @param array $fields
+   * @param array $input
+   * @param bool $pad
+   * @return array
+   */
+  protected static function formatParams($fields, $input, $pad = FALSE) {
+    global $link;
+
+    $params = [];
+    foreach ($fields as $field => $type) {
+      if (isset($input[$field])) {
+        if ($type == 'int') {
+          $params[$field] = (int) $input[$field];
+        }
+        else {
+          $params[$field] = "'" . mysqli_real_escape_string($link, $input[$field]) . "'";
+        }
+      }
+      elseif ($pad) {
+        $params[$field] = 'NULL';
+      }
+    }
+    return $params;
   }
 
 }

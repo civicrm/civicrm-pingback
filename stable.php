@@ -137,33 +137,6 @@ function insert_children($table, $data, $id) {
   }
 }
 
-/**
- * Build a list of sanitized params ready for insert
- *
- * @param array $fields
- * @param array $input
- * @param bool $pad
- * @return array
- */
-function format_params($fields, $input, $pad = FALSE) {
-  global $link;
-
-  $params = array();
-  foreach ($fields as $field => $type) {
-    if (isset($input[$field])) {
-      if ($type == 'int') {
-        $params[$field] = (int) $input[$field];
-      }
-      else {
-        $params[$field] = "'" . mysqli_real_escape_string($link, $input[$field]) . "'";
-      }
-    }
-    elseif ($pad) {
-      $params[$field] = 'NULL';
-    }
-  }
-  return $params;
-}
 
 /**
  * Output version info in requested format
