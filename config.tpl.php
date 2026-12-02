@@ -21,3 +21,7 @@ $verbose = FALSE;
 global $clearCache;
 $clearCache = 'echo "FIXME: Define clearCache options in config.php"';
 // $clearCache = 'curl -H "Content-Type: application/json" -X POST --data \'{"key": "FIXME"}\' https://civicrm.org/flushcache';
+
+// For end-to-end tests, how can we can pingback to this instance?
+global $testBaseUrl;
+$testBaseUrl = 'https://FIXME.example.com';
