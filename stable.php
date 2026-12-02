@@ -128,21 +128,12 @@ function process_get_request() {
  * Insert the child records
  * @param string $table - table name
  * @param array $data
+ *   Ex: [0 => ['name' => 'Case', 'size' => 10]]
  * @param int $id - primary record id
  */
 function insert_children($table, $data, $id) {
-  global $link;
-
-  $fields = SQL::getFields($table);
-  $sql = SQL::insertClause($table, $fields);
-  $prefix = 'VALUES';
   foreach ($data as $input) {
-    $input['stat_id'] = $id;
-    $sql .= "$prefix (" . implode(', ', format_params($fields, $input, TRUE)) . ')';
-    $prefix = ',';
-  }
-  if (!mysqli_query($link, $sql)) {
-    file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
+    SQL::insert($table, [...$input, 'stat_id' => $id]);
   }
 }
 
