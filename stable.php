@@ -15,35 +15,47 @@ $verbose = FALSE;
 require_once 'config.php';
 
 // ----- Main ------
-$link = @mysqli_connect($dbhost, $user, $pass, $dbname, $dbport);
 
-verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
-
-if (!$link) {
-  error_log("Cannot record request: Database not available");
+try {
+  main();
 }
-elseif (!empty($_REQUEST['sid']) || !empty($_REQUEST['hash'])) {
-  \Pingback\GeoIP::injectIsoCode();
-  if (flood_control_check()) {
-    if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
-      verbose_log("Record POST request");
-      process_post_request();
+catch (\Throwable $e) {
+  // Handy spot for a breakpoint when debugging E2E tests.
+  throw $e;
+}
+
+function main() {
+  global $dbhost, $user, $pass, $dbname, $dbport, $link;
+  $link = @mysqli_connect($dbhost, $user, $pass, $dbname, $dbport);
+
+  verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
+
+  if (!$link) {
+    error_log("Cannot record request: Database not available");
+  }
+  elseif (!empty($_REQUEST['sid']) || !empty($_REQUEST['hash'])) {
+    \Pingback\GeoIP::injectIsoCode();
+    if (flood_control_check()) {
+      if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
+        verbose_log("Record POST request");
+        process_post_request();
+      }
+      else {
+        verbose_log("Record GET request");
+        process_get_request();
+      }
     }
     else {
-      verbose_log("Record GET request");
-      process_get_request();
+      verbose_log("Cannot record request: Recent data already recorded.");
     }
   }
   else {
-    verbose_log("Cannot record request: Recent data already recorded.");
+    // FIXME: Record some kind of nonce/fallback record so we can measure these; then make the log a bit quieter.
+    error_log("Cannot record request: No sid or hash provided");
   }
-}
-else {
-  // FIXME: Record some kind of nonce/fallback record so we can measure these; then make the log a bit quieter.
-  error_log("Cannot record request: No sid or hash provided");
-}
 
-create_response(\Symfony\Component\HttpFoundation\Request::createFromGlobals())->send();
+  create_response(\Symfony\Component\HttpFoundation\Request::createFromGlobals())->send();
+}
 
 /**
  * Optionally log
