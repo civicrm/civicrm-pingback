@@ -138,6 +138,7 @@ class DataRecorderTest extends TestCase {
     $this->assertEquals('8.1.20', $stat['PHP']);
     $this->assertEquals('8.0.30', $stat['MySQL']);
     $this->assertEquals('en_US', $stat['lang']);
+    $this->assertNotEmpty($stat['geoip_isoCode'], 'Should resolve a country based on source IP');
 
     $statId = (int) $stat['id'];
 
