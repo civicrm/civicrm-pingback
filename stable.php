@@ -30,6 +30,7 @@ function main() {
 
   verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
 
+  $options = [];
   if (!$link) {
     error_log("Cannot record request: Database not available");
   }
@@ -37,10 +38,11 @@ function main() {
     \Pingback\GeoIP::injectIsoCode();
     if (flood_control_check()) {
       verbose_log("Record request");
-      PingbackSubmission::parseRequest()->save();
+      $options['pingback'] = PingbackSubmission::parseRequest()->save();
     }
     else {
       verbose_log("Cannot record request: Recent data already recorded.");
+      $options['pingback'] = PingbackSubmission::parseRequest();
     }
   }
   else {
@@ -48,7 +50,7 @@ function main() {
     error_log("Cannot record request: No sid or hash provided");
   }
 
-  create_response(\Symfony\Component\HttpFoundation\Request::createFromGlobals())->send();
+  create_response(\Symfony\Component\HttpFoundation\Request::createFromGlobals(), $options)->send();
 }
 
 /**
@@ -87,9 +89,12 @@ function flood_control_check() {
  * Output version info in requested format
  *
  * @param \Symfony\Component\HttpFoundation\Request $request
+ * @param array $options
+ *   Open-ended set of extra metadata describing the request.
+ *   In particular, incldues the 'pingback' object.
  * @return \Symfony\Component\HttpFoundation\Response
  */
-function create_response($request) {
+function create_response($request, $options = []) {
   \Pingback\Date::set($request->query->get('today', date('Y-m-d')));
 
   $format = $request->query->getAlnum('format', 'plain');
@@ -106,7 +111,7 @@ function create_response($request) {
 
   $response = NULL;
   if (isset($formatHandlers[$format])) {
-    $response = call_user_func($formatHandlers[$format], $request);
+    $response = call_user_func($formatHandlers[$format], $request, $options);
   }
   if (!$response) {
     $response = \Symfony\Component\HttpFoundation\Response::create('Internal server error: failed to prepare response.', 500);

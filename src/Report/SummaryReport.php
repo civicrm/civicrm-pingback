@@ -13,9 +13,10 @@ class SummaryReport extends ReportBase {
    * Send an HTML document with the executive summary.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request) {
+  public static function generate(Request $request, array $options = []) {
     try {
       $sr = new SummaryReport($request);
       return $sr->handleRequest();

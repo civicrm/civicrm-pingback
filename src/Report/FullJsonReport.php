@@ -12,9 +12,10 @@ class FullJsonReport extends ReportBase {
    * Send a list of available versions in JSON format.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request) {
+  public static function generate(Request $request, array $options = []) {
     $versionInfo = \Pingback\VersionsFile::read(VersionsFile::getFileName($request->get('versionsFile', '')));
     $versionInfo = self::downgradeStatuses($versionInfo);
 
