@@ -4,7 +4,7 @@
  *        Display current stable version
  */
 require_once 'vendor/autoload.php';
-
+use Pingback\SQL;
 
 // ------ Configuration options ------
 $user = $pass = FALSE;
@@ -131,7 +131,7 @@ function process_get_request() {
 function insert_stats() {
   global $link;
 
-  $fields = get_fields('stats');
+  $fields = SQL::getFields('stats');
   $params = format_params($fields, $_REQUEST);
   $sql = insert_clause('stats', $params) . 'VALUES (' . implode(', ', $params) . ')';
   if (!mysqli_query($link, $sql)) {
@@ -149,7 +149,7 @@ function insert_stats() {
 function insert_children($table, $data, $id) {
   global $link;
 
-  $fields = get_fields($table);
+  $fields = SQL::getFields($table);
   $sql = insert_clause($table, $fields);
   $prefix = 'VALUES';
   foreach ($data as $input) {
@@ -160,26 +160,6 @@ function insert_children($table, $data, $id) {
   if (!mysqli_query($link, $sql)) {
     file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
   }
-}
-
-/**
- * Returns available fields and their data type from table schema
- * @param string $table
- * @return array
- */
-function get_fields($table) {
-  global $link;
-
-  $info = array();
-  $res = mysqli_query($link, "DESCRIBE $table");
-  while ($row = mysqli_fetch_array($res)) {
-    // Skip autofilled fields
-    if ($row['Extra'] == 'auto_increment' || $row['Default'] == 'CURRENT_TIMESTAMP') {
-      continue;
-    }
-    $info[$row['Field']] = strpos($row['Type'], 'int') !== FALSE ? 'int' : 'text';
-  }
-  return $info;
 }
 
 /**
