@@ -7,17 +7,20 @@ use GeoIp2\Database\Reader;
 class GeoIP {
 
   /**
-   * Simulate a REQUEST parameter called `geoip_isoCode`.
+   * Determine the country-of-origin for current request.
    *
-   * @return void
+   * @return string|null
+   *   Ex: 'US'
    */
-  public static function injectIsoCode(): void {
+  public static function getIsoCode(): ?string {
     try {
       $reader = new Reader('../country.mmdb');
       $geoloc = $reader->country($_SERVER['REMOTE_ADDR']);
-      $_REQUEST['geoip_isoCode'] = $geoloc->country->isoCode;
-    } catch (\Exception $e) {
+      return $geoloc->country->isoCode;
+    }
+    catch (\Exception $e) {
       // Nothing to do, we just don't want a fatal error.
+      return NULL;
     }
   }
 

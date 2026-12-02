@@ -9,9 +9,10 @@ class BasicReport {
   /**
    * Legacy support: CiviCRM < 4.6 expect latest release number in plain text
    * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request) {
+  public static function generate(Request $request, array $options = []) {
     $versionInfo = \Pingback\VersionsFile::read();
     $majors = array_keys($versionInfo);
     usort($majors, function($a, $b) {

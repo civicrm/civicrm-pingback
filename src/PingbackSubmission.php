@@ -1,0 +1,92 @@
+<?php
+
+namespace Pingback;
+
+class PingbackSubmission {
+
+  /**
+   * @var array|null
+   *   Ex: ['uf' => 'Drupal', 'PHP' => '8.3.4']
+   */
+  public ?array $stats;
+
+  /**
+   * @var array|null
+   *   Ex: [0 => ['stat_id' => 100, 'name' => 'Case', 'size' => 10]]
+   */
+  public ?array $entities;
+
+  /**
+   * @var array|null
+   *  Ex: [0 => ['stat_id' => 100, 'name' => 'mymodule', 'enabled' => 1, 'version' => '1.2.3']]
+   */
+  public ?array $extensions;
+
+  public ?int $id;
+
+  public static function createFromGlobals(): PingbackSubmission {
+    if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
+      return PingbackSubmission::parsePostRequest();
+    }
+    else {
+      return PingbackSubmission::parseGetRequest();
+    }
+  }
+
+  /**
+   * CiviCRM 4.3 and later sends a POST request in array format
+   * Which includes stats on installed components/extensions
+   */
+  public static function parsePostRequest(): PingbackSubmission {
+    $pingback = new PingbackSubmission();
+    $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
+    $pingback->entities = $_POST['entities'] ?? [];
+    $pingback->extensions = $_POST['extensions'] ?? [];
+    return $pingback;
+  }
+
+  /**
+   * CiviCRM 4.2 and earlier sent all params in the url of a GET request
+   * It did not report on installed components/extensions
+   */
+  public static function parseGetRequest(): PingbackSubmission {
+    $pingback = new PingbackSubmission();
+    $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
+
+    $entityTypes = [
+      'Activity', 'Case', 'Contact', 'Contribution', 'ContributionPage',
+      'ContributionProduct', 'Discount', 'Event', 'Friend', 'Grant', 'Mailing', 'Membership',
+      'MembershipBlock', 'Participant', 'Pledge', 'PledgeBlock', 'PriceSetEntity',
+      'Relationship', 'UFGroup', 'Widget',
+    ];
+    $entityStats = [];
+    foreach ($entityTypes as $name) {
+      if (isset($_GET[$name])) {
+        $entityStats[] = [
+          'name' => $name,
+          'size' => $_GET[$name],
+        ];
+      }
+    }
+    $pingback->entities = $entityStats;
+    $pingback->extensions = [];
+    return $pingback;
+  }
+
+  public function save(): PingbackSubmission {
+    $this->id = SQL::insert('stats', $this->stats);
+    $addStatId = fn($r) => ['stat_id' => $this->id] + $r;
+
+    if (!empty($this->entities)) {
+      SQL::insertMultiple('entities', array_map($addStatId, $this->entities));
+    }
+    if (!empty($this->extensions)) {
+      SQL::insertMultiple('extensions', array_map($addStatId, $this->extensions));
+    }
+
+    return $this;
+  }
+
+}

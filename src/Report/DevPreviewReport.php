@@ -20,9 +20,10 @@ class DevPreviewReport extends ReportBase {
    * Send an HTML document with the executive summary.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request) {
+  public static function generate(Request $request, array $options = []) {
     $report = new static($request);
     return $report->handleRequest();
   }
