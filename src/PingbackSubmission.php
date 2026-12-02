@@ -50,7 +50,9 @@ class PingbackSubmission {
    * CiviCRM 4.2 and earlier sent all params in the url of a GET request
    * It did not report on installed components/extensions
    */
-  public static function parseGetRequest(): PingbackSubmission {
+  public static function parseGetRequest(?string $queryString = NULL): PingbackSubmission {
+    // FIXME: This is arbitrary LLM parameter-insertion.
+    $queryString ??= $_SERVER['QUERY_STRING'] ?? '';
     $pingback = new PingbackSubmission();
     $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
     $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
@@ -75,7 +77,7 @@ class PingbackSubmission {
 
     // The following notation is not historically used, but it can be handy for devPreview.
     // "?ext_foobar=1.2.3&ext_org.example.whizbang=4.5.6"
-    if (preg_match_all('/(?:^|&)ext_([^=]+)=([^&]*)/', $_SERVER['QUERY_STRING'], $matches, PREG_SET_ORDER)) {
+    if (preg_match_all('/(?:^|&)ext_([^=]+)=([^&]*)/', $queryString, $matches, PREG_SET_ORDER)) {
       foreach ($matches as $match) {
         $pingback->extensions[] = [
           'name' => urldecode($match[1]),
