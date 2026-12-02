@@ -27,7 +27,7 @@ catch (\Throwable $e) {
 function main() {
   verbose_log("Received request: " . print_r(['METHOD' => $_SERVER['REQUEST_METHOD'], 'GET' => $_GET, 'POST' => $_POST], 1));
 
-  $pingback = PingbackSubmission::parseRequest();
+  $pingback = PingbackSubmission::createFromGlobals();
 
   if (!\Pingback\SQL::link()) {
     error_log("Cannot record request: Database not available");

@@ -24,7 +24,7 @@ class PingbackSubmission {
 
   public ?int $id;
 
-  public static function parseRequest(): PingbackSubmission {
+  public static function createFromGlobals(): PingbackSubmission {
     if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
       return PingbackSubmission::parsePostRequest();
     }
