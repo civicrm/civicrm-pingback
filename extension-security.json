@@ -1,0 +1,15 @@
+{
+  "org.example.foobar": {
+    "homeUrl": "https://lab.civicrm.org/extensions/foobar",
+    "title": "Foobar",
+    "messages": [
+      {
+        "startVersion": "1.1",
+        "fixVersion": "1.9",
+        "fixDate": "2026-12-01",
+        "message": "Foobar is affected by critical security issues.",
+        "detailsUrl": "https://civicrm.org/fixme"
+      }
+    ]
+  }
+}
