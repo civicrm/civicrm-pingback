@@ -133,7 +133,7 @@ function insert_stats() {
 
   $fields = SQL::getFields('stats');
   $params = format_params($fields, $_REQUEST);
-  $sql = insert_clause('stats', $params) . 'VALUES (' . implode(', ', $params) . ')';
+  $sql = SQL::insertClause('stats', $params) . 'VALUES (' . implode(', ', $params) . ')';
   if (!mysqli_query($link, $sql)) {
     file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
   }
@@ -150,7 +150,7 @@ function insert_children($table, $data, $id) {
   global $link;
 
   $fields = SQL::getFields($table);
-  $sql = insert_clause($table, $fields);
+  $sql = SQL::insertClause($table, $fields);
   $prefix = 'VALUES';
   foreach ($data as $input) {
     $input['stat_id'] = $id;
@@ -188,16 +188,6 @@ function format_params($fields, $input, $pad = FALSE) {
     }
   }
   return $params;
-}
-
-/**
- * Build the insert clause of the sql query
- * @param string $table
- * @param array $fields
- * @return string
- */
-function insert_clause($table, $fields) {
-  return "INSERT INTO `$table` (`" . implode('`, `', array_keys($fields)) . '`) ';
 }
 
 /**

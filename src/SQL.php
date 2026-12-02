@@ -24,4 +24,14 @@ class SQL {
     return $info;
   }
 
+  /**
+   * Build the insert clause of the sql query
+   * @param string $table
+   * @param array $fields
+   * @return string
+   */
+  public static function insertClause($table, $fields) {
+    return "INSERT INTO `$table` (`" . implode('`, `', array_keys($fields)) . '`) ';
+  }
+
 }
