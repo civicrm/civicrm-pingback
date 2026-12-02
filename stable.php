@@ -4,7 +4,7 @@
  *        Display current stable version
  */
 require_once 'vendor/autoload.php';
-use GeoIp2\Database\Reader;
+
 
 // ------ Configuration options ------
 $user = $pass = FALSE;
@@ -131,14 +131,7 @@ function insert_stats() {
   global $link;
 
   $fields = get_fields('stats');
-  try {
-    $reader = new Reader('../country.mmdb');
-    $geoloc = $reader->country($_SERVER['REMOTE_ADDR']);
-    $_REQUEST['geoip_isoCode'] = $geoloc->country->isoCode;
-  }
-  catch (Exception $e) {
-    // Nothing to do, we just don't want a fatal error.
-  }
+  \Pingback\GeoIP::injectIsoCode();
   $params = format_params($fields, $_REQUEST);
   $sql = insert_clause('stats', $params) . 'VALUES (' . implode(', ', $params) . ')';
   if (!mysqli_query($link, $sql)) {
