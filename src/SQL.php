@@ -4,7 +4,7 @@ namespace Pingback;
 
 class SQL {
 
-  static $cache = [];
+  public static array $cache = [];
 
   /**
    * Returns available fields and their data type from table schema
