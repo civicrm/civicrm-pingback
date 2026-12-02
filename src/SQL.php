@@ -33,8 +33,8 @@ class SQL {
     $link = static::link();
 
     $info = [];
-    $res = mysqli_query($link, "DESCRIBE $table");
-    while ($row = mysqli_fetch_array($res)) {
+    $res = \mysqli_query($link, "DESCRIBE $table");
+    while ($row = \mysqli_fetch_array($res)) {
       // Skip autofilled fields
       if ($row['Extra'] == 'auto_increment' || $row['Default'] == 'CURRENT_TIMESTAMP') {
         continue;
@@ -84,10 +84,10 @@ class SQL {
     $fields = SQL::getFields($table);
     $params = SQL::formatParams($fields, $record);
     $sql = SQL::insertClause($table, $params) . 'VALUES (' . implode(', ', $params) . ')';
-    if (!mysqli_query($link, $sql)) {
-      file_put_contents('/tmp/latest.log', mysqli_error($link), FILE_APPEND);
+    if (!\mysqli_query($link, $sql)) {
+      file_put_contents('/tmp/latest.log', \mysqli_error($link), FILE_APPEND);
     }
-    return mysqli_insert_id($link);
+    return \mysqli_insert_id($link);
   }
 
   public static function insertMultiple(string $table, array $records): void {
@@ -124,7 +124,7 @@ class SQL {
           $params[$field] = (int) $input[$field];
         }
         else {
-          $params[$field] = "'" . mysqli_real_escape_string($link, $input[$field]) . "'";
+          $params[$field] = "'" . \mysqli_real_escape_string($link, $input[$field]) . "'";
         }
       }
       elseif ($pad) {
