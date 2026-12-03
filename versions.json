@@ -2790,7 +2790,7 @@
             {
                 "version": "6.15.4",
                 "date": "2026-06-18",
-                "message": "Fix regessions in CiviEvent moving off waitlist, Upgrade in specific situations and in SearchKit,Formbuilder"
+                "message": "Fix regressions in CiviEvent moving off waitlist, Upgrade in specific situations and in SearchKit,Formbuilder"
             },
             {
                 "version": "6.15.5",
@@ -2850,12 +2850,12 @@
             {
                 "version": "6.16.7",
                 "date": "2026-10-29",
-                "message": "Fix Regressions in CiviMail, APIv4, Tags UI, WordPress. (<a target=\"_blank\" href='https://civicrm.org/esr'>ESR</a>)"
+                "message": "Fix regressions in CiviMail, APIv4, Tags UI, WordPress. (<a target=\"_blank\" href='https://civicrm.org/esr'>ESR</a>)"
             },
             {
                 "version": "6.16.8",
                 "date": "2026-11-03",
-                "message": "Fix Regessions in Batch entry, APiv4, Apiv3, Contact Edit. (<a target=\"_blank\" href='https://civicrm.org/esr'>ESR</a>)"
+                "message": "Fix regressions in Batch entry, APiv4, Apiv3, Contact Edit. (<a target=\"_blank\" href='https://civicrm.org/esr'>ESR</a>)"
             },
             {
                 "version": "6.16.9",
@@ -2868,6 +2868,13 @@
                 "version": "6.16.10",
                 "date": "2026-11-18",
                 "message": "Fix regression with formbuilder Forms with extra fields (<a target=\"_blank\" href='https://civicrm.org/esr'>ESR</a>)"
+            },
+            {
+                "version": "6.16.11",
+                "date": "2026-12-02",
+                "message": "Fix security issues <a target=\"_blank\" href='https://civicrm.org/advisory'>CIVI-SA-2026-82 through to CIVI-SA-2026-99. (<a target=\"_blank\" href='https://civicrm.org/esr'>ESR</a>)",
+                "serverity": "critical",
+                "security": "true"
             }
         ]
     },
@@ -2893,7 +2900,7 @@
             {
                 "version": "6.17.3",
                 "date": "2026-08-26",
-                "message": "Fix Regressions on ACL List, Joomla Compatability, MySQL FTS and CiviEvent"
+                "message": "Fix regressions on ACL List, Joomla Compatability, MySQL FTS and CiviEvent"
             }
         ]
     },
@@ -2926,7 +2933,7 @@
             {
                 "version": "6.19.1",
                 "date": "2026-10-13",
-                "message": "Fix Regressions in SearchKit, FormBuilder, KCFinder Integration, CKeditor4"
+                "message": "Fix regressions in SearchKit, FormBuilder, KCFinder Integration, CKeditor4"
             },
             {
                 "version": "6.19.2",
@@ -2943,7 +2950,7 @@
             {
                 "version": "6.19.4",
                 "date": "2026-10-29",
-                "message": "Fix Regressions in CiviMail, APIv4, Tags UI, WordPress."
+                "message": "Fix regressions in CiviMail, APIv4, Tags UI, WordPress."
             },
             {
                 "version": "6.19.5",
@@ -2975,6 +2982,20 @@
                 "version": "6.20.3",
                 "date": "2026-12-01",
                 "message": "Fix regressions in CiviContribute, CiviEvent, MariaDB compatability, Message Admin and Export"
+            },
+            {
+                "version": "6.20.4",
+                "date": "2026-12-02",
+                "message": "Fix security issues <a target=\"_blank\" href='https://civicrm.org/advisory'>CIVI-SA-2026-82 through CIVI-SA-2026-99</a>. Also one regression in class-scanner."
+            }
+        ]
+    },
+    "6.21": {
+        "status": "stable",
+        "releases": [
+            {
+                "version": "6.21.0",
+                "date": "2026-12-02"
             }
         ]
     }
