@@ -1,13 +1,13 @@
 {
   "org.example.foobar": {
     "homeUrl": "https://lab.civicrm.org/extensions/foobar",
-    "title": "Foobar",
+    "title": "Foobar: Security",
     "messages": [
       {
         "startVersion": "1.1",
         "fixVersion": "1.9",
         "fixDate": "2026-12-01",
-        "message": "Foobar is affected by critical security issues.",
+        "message": "Foobar (v1.1-v1.9) is vulnerable SQL injection and local file inclusion.",
         "detailsUrl": "https://civicrm.org/fixme"
       }
     ]
