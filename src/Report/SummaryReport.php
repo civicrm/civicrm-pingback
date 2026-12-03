@@ -5,6 +5,7 @@ use Pingback\E as E;
 use Pingback\ExtensionSecurity;
 use Pingback\PingbackSubmission;
 use Pingback\Responses;
+use Pingback\Severity;
 use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
 use Symfony\Component\HttpFoundation\Request;
@@ -205,6 +206,7 @@ class SummaryReport extends ReportBase {
       $extSec = $extensionSecurity[$extensionPing['name']];
 
       $blurbs = [];
+      $severities = [];
       foreach ($extSec['messages'] ?? [] as $message) {
         if (ExtensionSecurity::matchMessage($extensionPing, $message)) {
           $blurb = $message['message'];
@@ -212,6 +214,7 @@ class SummaryReport extends ReportBase {
             $blurb .= sprintf(' (<a href="%s">%s</a>)', $message['detailsUrl'], 'details');
           }
           $blurbs[] = _li($blurb);
+          $severities[] = $message['severity'];
         }
       }
       if (!empty($blurbs)) {
@@ -219,6 +222,7 @@ class SummaryReport extends ReportBase {
           'name' => $extensionPing['name'],
           'title' => $extSec['title'],
           'message' => _list($blurbs),
+          'severity' => Severity::max($severities),
         ];
       }
     }
