@@ -2,6 +2,7 @@
 
 namespace Pingback\Report;
 
+use Pingback\PingbackSubmission;
 use Symfony\Component\HttpFoundation\Request;
 
 class SummaryReportTest extends \PHPUnit\Framework\TestCase {
@@ -117,4 +118,47 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
     }
   }
 
+  /**
+   * @param string $extVersion
+   * @param bool $expectMessage
+   * @dataProvider getExtensionMessageExamples
+   */
+  public function testExtensionMessages(string $extVersion, bool $expectMessage) {
+    $request = new Request([
+      'format' => 'summary',
+      'version' => '5.0.0',
+    ]);
+    $pingback = new PingbackSubmission();
+    $pingback->extensions = [
+      [
+        'name' => 'org.example.foobar',
+        'enabled' => 1,
+        'version' => $extVersion,
+      ],
+    ];
+
+    $response = SummaryReport::generate($request, ['pingback' => $pingback]);
+    $output = json_decode($response->getContent(), TRUE);
+
+    if ($expectMessage) {
+      $this->assertArrayHasKey('org.example.foobar', $output);
+      $this->assertEquals('org.example.foobar', $output['org.example.foobar']['name']);
+      $this->assertEquals('Foobar', $output['org.example.foobar']['title']);
+      $this->assertStringContainsString('Foobar is affected by critical security issues.', $output['org.example.foobar']['message']);
+      $this->assertStringContainsString('https://civicrm.org/fixme', $output['org.example.foobar']['message']);
+    }
+    else {
+      $this->assertArrayNotHasKey('org.example.foobar', $output);
+    }
+  }
+
+  public function getExtensionMessageExamples() {
+    return [
+      'v1.0.0 (unaffected, before startVersion)' => ['1.0.0', FALSE],
+      'v1.8 (vulnerable, within startVersion and fixVersion)' => ['1.8', TRUE],
+      'v1.9 (fixed, at fixVersion)' => ['1.9', FALSE],
+    ];
+  }
+
 }
+
