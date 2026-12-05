@@ -2996,6 +2996,11 @@
             {
                 "version": "6.21.0",
                 "date": "2026-12-02"
+            },
+            {
+                "version": "6.21.1",
+                "date": "2026-12-04",
+                "message": "Fix recent regressions CiviEvent, CiviContribute, CiviMail backend, page-footers, and certain forms on WordPress."
             }
         ]
     }
