@@ -11,5 +11,19 @@
         "detailsUrl": "https://civicrm.org/fixme"
       }
     ]
+  },
+  "dataprocessor": {
+    "homeUrl": "https://lab.civicrm.org/extensions/dataprocessor",
+    "title": "Extension Security: Data Processor",
+    "messages": [
+      {
+        "fixVersion": "1.167",
+        "fixDate": "2026-12-02",
+        "message": "Data Processor (&lt; v1.166) is vulnerable to <em>SQL Injection</em>, <em>Cross-Site Scripting</em> and <em>Access Bypass</em>.",
+        "detailsUrl": "https://civicrm.org/advisory/civi-contrib-2026-03"
+      }
+    ]
   }
+
+
 }
