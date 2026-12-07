@@ -2,10 +2,9 @@
 namespace Pingback\Report;
 
 use Pingback\E as E;
-use Pingback\ExtensionSecurity;
+use Pingback\Message\ExtensionSecurityMessage;
 use Pingback\PingbackSubmission;
 use Pingback\Responses;
-use Pingback\Severity;
 use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
 use Symfony\Component\HttpFoundation\Request;
@@ -59,12 +58,18 @@ class SummaryReport extends ReportBase {
    */
   protected $pingback;
 
+  protected array $messages;
+
   public function __construct(Request $request, ?string $fileName = NULL, ?PingbackSubmission $pingback = NULL) {
     $this->va = new VersionAnalyzer(\Pingback\VersionsFile::read($fileName));
     $this->userVer = VersionNumber::getPatch($request->get('version', ''));
     $this->e = new E(dirname(dirname(__DIR__)) . '/messages', ['en_US']);
     VersionNumber::assertWellFormed($this->userVer);
     $this->pingback = $pingback;
+
+    $this->messages = [
+      new ExtensionSecurityMessage($this->e, $this->va, $this->pingback),
+    ];
   }
 
   public function handleRequest() {
@@ -78,8 +83,10 @@ class SummaryReport extends ReportBase {
       $msgs[$msg['name']] = $msg;
     }
 
-    foreach ($this->createExtensionMessages() as $msg) {
-      $msgs[$msg['name']] = $msg;
+    foreach ($this->messages as $message) {
+      foreach ($message->createMessages() as $msg) {
+        $msgs[$msg['name']] = $msg;
+      }
     }
 
     return Responses::json($msgs);
@@ -185,49 +192,6 @@ class SummaryReport extends ReportBase {
         break;
     }
     return $result;
-  }
-
-  /**
-   * @return array
-   */
-  public function createExtensionMessages(): array {
-    if (!$this->pingback) {
-      return [];
-    }
-
-    $extensionSecurity = ExtensionSecurity::read();
-    $messages = [];
-
-    foreach ($this->pingback->extensions as $extensionPing) {
-      /** @var array{name: string, enabled: int, version: string} $extensionPing */
-      if (empty($extensionPing['enabled']) || empty($extensionSecurity[$extensionPing['name']])) {
-        continue;
-      }
-      $extSec = $extensionSecurity[$extensionPing['name']];
-
-      $blurbs = [];
-      $severities = [];
-      foreach ($extSec['messages'] ?? [] as $message) {
-        if (ExtensionSecurity::matchMessage($extensionPing, $message)) {
-          $blurb = $message['message'];
-          if (!empty($message['detailsUrl'])) {
-            $blurb .= sprintf(' (<a href="%s">%s</a>)', $message['detailsUrl'], 'details');
-          }
-          $blurbs[] = _li($blurb);
-          $severities[] = $message['severity'];
-        }
-      }
-      if (!empty($blurbs)) {
-        $messages[] = [
-          'name' => $extensionPing['name'],
-          'title' => $extSec['title'],
-          'message' => _list($blurbs),
-          'severity' => Severity::max($severities),
-        ];
-      }
-    }
-
-    return $messages;
   }
 
   /**
