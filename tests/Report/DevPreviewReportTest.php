@@ -52,8 +52,8 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
     if ($expectMessage) {
       $this->assertArrayHasKey('org.example.foobar', $output['5.0.0']);
       $this->assertEquals('org.example.foobar', $output['5.0.0']['org.example.foobar']['name']);
-      $this->assertEquals('Foobar', $output['5.0.0']['org.example.foobar']['title']);
-      $this->assertStringContainsString('Foobar is affected by critical security issues.', $output['5.0.0']['org.example.foobar']['message']);
+      $this->assertEquals('Extension Security: Foobar', $output['5.0.0']['org.example.foobar']['title']);
+      $this->assertMatchesRegularExpression('/Foobar .* is vulnerable to SQL injection./', $output['5.0.0']['org.example.foobar']['message']);
       $this->assertStringContainsString('https://civicrm.org/fixme', $output['5.0.0']['org.example.foobar']['message']);
     }
     else {
@@ -70,7 +70,8 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
 
     $content = $response->getContent();
     $this->assertStringContainsString('5.0.0:org.example.foobar:name', $content);
-    $this->assertStringContainsString('Foobar is affected by critical security issues.', $content);
+    $this->assertMatchesRegularExpression('/Foobar .* is vulnerable to SQL injection./', $content);
+
   }
 
   public function getExtensionMessageExamples() {

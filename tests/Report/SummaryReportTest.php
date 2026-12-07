@@ -143,8 +143,8 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
     if ($expectMessage) {
       $this->assertArrayHasKey('org.example.foobar', $output);
       $this->assertEquals('org.example.foobar', $output['org.example.foobar']['name']);
-      $this->assertEquals('Foobar', $output['org.example.foobar']['title']);
-      $this->assertStringContainsString('Foobar is affected by critical security issues.', $output['org.example.foobar']['message']);
+      $this->assertEquals('Extension Security: Foobar', $output['org.example.foobar']['title']);
+      $this->assertMatchesRegularExpression('/Foobar .* is vulnerable to SQL injection./', $output['org.example.foobar']['message']);
       $this->assertStringContainsString('https://civicrm.org/fixme', $output['org.example.foobar']['message']);
     }
     else {
