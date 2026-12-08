@@ -122,22 +122,22 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
    * @dataProvider getExtensionMessageExamples
    */
   public function testExtensionMessages(string $extVersion, bool $expectMessage) {
-    $stats = [
+    $request = new Request([
+      'format' => 'summary',
+    ], [
+      'sid' => 'fake_' . md5(random_bytes(10)),
       'version' => '5.0.0',
-    ];
-
-    $request = new Request(['format' => 'summary', ...$stats]);
-    $pingback = PingbackSubmission::createMock($stats, extensions: [
-      [
-        'name' => 'action-provider',
-        'enabled' => 1,
-        'version' => $extVersion,
+      'extensions' => [
+          [
+            'name' => 'action-provider',
+            'enabled' => 1,
+            'version' => $extVersion,
+          ],
       ],
     ]);
+    $response = SummaryReport::run($request);
 
-    $response = SummaryReport::generate($request, ['pingback' => $pingback]);
     $output = json_decode($response->getContent(), TRUE);
-
     if ($expectMessage) {
       $this->assertArrayHasKey('extension-advisory', $output);
       $this->assertEquals('extension-advisory', $output['extension-advisory']['name']);

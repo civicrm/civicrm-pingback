@@ -10,6 +10,7 @@ use Pingback\Responses;
 use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class SummaryReport extends ReportBase {
 
@@ -17,12 +18,11 @@ class SummaryReport extends ReportBase {
    * Send an HTML document with the executive summary.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
-   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request, array $options = []) {
+  public static function generate(Request $request): ?Response {
     try {
-      $sr = new SummaryReport($options['pingback'], NULL);
+      $sr = new SummaryReport($request->attributes->get('pingback'), NULL);
       return $sr->handleRequest();
     }
     catch (\Exception $e) {

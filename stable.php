@@ -29,6 +29,7 @@ function main() {
 
   $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
   $pingback = PingbackSubmission::createFromRequest($request);
+  $request->attributes->set('pingback', $pingback);
 
   if (!\Pingback\SQL::link()) {
     error_log("Cannot record request: Database not available");
@@ -47,8 +48,7 @@ function main() {
     error_log("Cannot record request: No sid or hash provided");
   }
 
-  $options = ['pingback' => $pingback];
-  create_response($request, $options)->send();
+  create_response($request)->send();
 }
 
 /**
@@ -87,29 +87,26 @@ function flood_control_check() {
  * Output version info in requested format
  *
  * @param \Symfony\Component\HttpFoundation\Request $request
- * @param array $options
- *   Open-ended set of extra metadata describing the request.
- *   In particular, incldues the 'pingback' object.
  * @return \Symfony\Component\HttpFoundation\Response
  */
-function create_response($request, $options = []) {
+function create_response($request) {
   \Pingback\Date::set($request->query->get('today', date('Y-m-d')));
 
   $format = $request->query->getAlnum('format', 'plain');
   $formatHandlers = [
-    'json' => ['\Pingback\Report\FullJsonReport', 'generate'],
-    'summary' => ['\Pingback\Report\SummaryReport', 'generate'],
-    'devPreview' => ['\Pingback\Report\DevPreviewReport', 'generate'],
-    'devPreviewHtml' => ['\Pingback\Report\DevPreviewReport', 'generate'],
-    'devPreviewCsv' => ['\Pingback\Report\DevPreviewReport', 'generate'],
-    'devPreviewJson' => ['\Pingback\Report\DevPreviewReport', 'generate'],
-    'plain' => ['\Pingback\Report\BasicReport', 'generate'],
-    '' => ['\Pingback\Report\BasicReport', 'generate'],
+    'json' => '\Pingback\Report\FullJsonReport',
+    'summary' => '\Pingback\Report\SummaryReport',
+    'devPreview' => '\Pingback\Report\DevPreviewReport',
+    'devPreviewHtml' => '\Pingback\Report\DevPreviewReport',
+    'devPreviewCsv' => '\Pingback\Report\DevPreviewReport',
+    'devPreviewJson' => '\Pingback\Report\DevPreviewReport',
+    'plain' => '\Pingback\Report\BasicReport',
+    '' => '\Pingback\Report\BasicReport',
   ];
 
   $response = NULL;
   if (isset($formatHandlers[$format])) {
-    $response = call_user_func($formatHandlers[$format], $request, $options);
+    $response = call_user_func([$formatHandlers[$format], 'generate'], $request);
   }
   if (!$response) {
     $response = \Symfony\Component\HttpFoundation\Response::create('Internal server error: failed to prepare response.', 500);

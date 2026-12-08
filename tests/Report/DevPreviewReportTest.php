@@ -38,7 +38,7 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
     $queryString = "format=devPreviewJson&versionsFile=ex1.json&versions=5.0.0&ext_action-provider=" . urlencode($extVersion);
     $request = Request::create('http://localhost/?' . $queryString);
 
-    $response = DevPreviewReport::generate($request);
+    $response = DevPreviewReport::run($request);
     $this->assertEquals(200, $response->getStatusCode());
 
     $output = json_decode($response->getContent(), TRUE);
@@ -61,7 +61,7 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
     $queryString = "format=devPreviewHtml&versionsFile=ex1.json&versions=5.0.0&ext_action-provider=1.200";
     $request = Request::create('http://localhost/?' . $queryString);
 
-    $response = DevPreviewReport::generate($request);
+    $response = DevPreviewReport::run($request);
     $this->assertEquals(200, $response->getStatusCode());
 
     $content = $response->getContent();

@@ -7,6 +7,7 @@ use Pingback\Responses;
 use Pingback\VersionsFile;
 use Pingback\VersionNumber;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Class DevPreviewReport
@@ -21,11 +22,10 @@ class DevPreviewReport extends ReportBase {
    * Send an HTML document with the executive summary.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
-   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request, array $options = []) {
-    $report = new static($request, $options['pingback'] ?? NULL);
+  public static function generate(Request $request): ?Response {
+    $report = new static($request, $request->attributes->get('pingback'));
     return $report->handleRequest();
   }
 
