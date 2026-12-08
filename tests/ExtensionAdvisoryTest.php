@@ -2,13 +2,13 @@
 
 namespace Pingback;
 
-use Pingback\Message\ExtensionSecurityMessage;
+use Pingback\Message\ExtensionAdvisoryMessage;
 use PHPUnit\Framework\TestCase;
 
-class ExtensionSecurityTest extends TestCase {
+class ExtensionAdvisoryTest extends TestCase {
 
   public function testRead() {
-    $advisories = ExtensionSecurity::read();
+    $advisories = ExtensionAdvisories::read();
     $this->assertIsArray($advisories);
     $this->assertArrayHasKey('CIVI-CONTRIB-2026-01', $advisories);
     $this->assertEquals('action-provider', $advisories['CIVI-CONTRIB-2026-01']['extensionKey']);
@@ -18,7 +18,7 @@ class ExtensionSecurityTest extends TestCase {
    * @dataProvider getVersionMatchExamples
    */
   public function testMatchVersion(string $version, array $affectVersion, bool $expectMatch) {
-    $this->assertEquals($expectMatch, ExtensionSecurity::matchVersion($version, $affectVersion));
+    $this->assertEquals($expectMatch, ExtensionAdvisories::matchVersion($version, $affectVersion));
   }
 
   public function getVersionMatchExamples() {
@@ -44,13 +44,13 @@ class ExtensionSecurityTest extends TestCase {
 
     $e = new E(dirname(__DIR__) . '/messages', ['en_US']);
     $va = new VersionAnalyzer([]);
-    $messageGen = new ExtensionSecurityMessage($e, $va, $pingback);
+    $messageGen = new ExtensionAdvisoryMessage($e, $va, $pingback);
     $messages = $messageGen->createMessages();
 
     $this->assertCount(1, $messages);
     $msg = $messages[0];
 
-    $this->assertEquals('extension-advisory', $msg['name']);
+    $this->assertEquals('extAdvisory', $msg['name']);
     $this->assertEquals('Extension Security Advisory', $msg['title']);
     $this->assertEquals('critical', $msg['severity']);
 
@@ -70,16 +70,16 @@ class ExtensionSecurityTest extends TestCase {
 
     $e = new E(dirname(__DIR__) . '/messages', ['en_US']);
     $va = new VersionAnalyzer([]);
-    $messageGen = new ExtensionSecurityMessage($e, $va, $pingback);
+    $messageGen = new ExtensionAdvisoryMessage($e, $va, $pingback);
     $messages = $messageGen->createMessages();
 
     $this->assertEmpty($messages);
   }
 
   public function testValidJson(): void {
-    $advisories = ExtensionSecurity::read();
+    $advisories = ExtensionAdvisories::read();
     foreach ($advisories as $advisoryId => $advisory) {
-      $this->assertEquals('valid', ExtensionSecurity::checkAdvisory($advisoryId, $advisory));
+      $this->assertEquals('valid', ExtensionAdvisories::checkAdvisory($advisoryId, $advisory));
     }
   }
 
@@ -87,7 +87,7 @@ class ExtensionSecurityTest extends TestCase {
    * @dataProvider getCheckAdvisoryExamples
    */
   public function testCheckAdvisory(string $advisoryId, array $advisory, string $expectedResult): void {
-    $this->assertEquals($expectedResult, ExtensionSecurity::checkAdvisory($advisoryId, $advisory));
+    $this->assertEquals($expectedResult, ExtensionAdvisories::checkAdvisory($advisoryId, $advisory));
   }
 
   public function getCheckAdvisoryExamples(): array {

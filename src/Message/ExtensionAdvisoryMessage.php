@@ -3,14 +3,14 @@ namespace Pingback\Message;
 
 use Pingback\Arrays;
 use Pingback\E;
-use Pingback\ExtensionSecurity;
+use Pingback\ExtensionAdvisories;
 use Pingback\HTML;
 use Pingback\PingbackSubmission;
 use Pingback\Severity;
 use Pingback\VersionAnalyzer;
 use Pingback\Widget;
 
-class ExtensionSecurityMessage implements MessageInterface {
+class ExtensionAdvisoryMessage implements MessageInterface {
 
   public function __construct(protected E $e, protected ?VersionAnalyzer $va, protected ?PingbackSubmission $pingback) {}
 
@@ -22,13 +22,13 @@ class ExtensionSecurityMessage implements MessageInterface {
       return [];
     }
 
-    $advisories = ExtensionSecurity::read();
+    $advisories = ExtensionAdvisories::read();
     $matchedAdvisories = [];
     $severities = [];
 
     foreach ($this->pingback->extensions as $extensionPing) {
       foreach ($advisories as $advisoryId => $advisory) {
-        if (ExtensionSecurity::matchAdvisory($extensionPing, $advisory)) {
+        if (ExtensionAdvisories::matchAdvisory($extensionPing, $advisory)) {
           $matchedAdvisories[$advisoryId] = $advisory;
           $severities[] = static::mapSeverity($advisory['securityRisk'] ?? 'Critical');
         }
@@ -52,7 +52,7 @@ class ExtensionSecurityMessage implements MessageInterface {
 
     return [
       [
-        'name' => 'extension-advisory',
+        'name' => 'extAdvisory',
         'severity' => Severity::max($severities),
         'title' => $this->e->ts('{extension_advisory_title}'),
         'message' => implode("", $parts),

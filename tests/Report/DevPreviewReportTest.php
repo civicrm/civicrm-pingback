@@ -46,14 +46,14 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
     $this->assertArrayHasKey('5.0.0', $output);
 
     if ($expectMessage) {
-      $this->assertArrayHasKey('extension-advisory', $output['5.0.0']);
-      $this->assertEquals('extension-advisory', $output['5.0.0']['extension-advisory']['name']);
-      $this->assertEquals('Extension Security Advisory', $output['5.0.0']['extension-advisory']['title']);
-      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['5.0.0']['extension-advisory']['message']);
-      $this->assertStringContainsString('Action Provider', $output['5.0.0']['extension-advisory']['message']);
+      $this->assertArrayHasKey('extAdvisory', $output['5.0.0']);
+      $this->assertEquals('extAdvisory', $output['5.0.0']['extAdvisory']['name']);
+      $this->assertEquals('Extension Security Advisory', $output['5.0.0']['extAdvisory']['title']);
+      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['5.0.0']['extAdvisory']['message']);
+      $this->assertStringContainsString('Action Provider', $output['5.0.0']['extAdvisory']['message']);
     }
     else {
-      $this->assertArrayNotHasKey('extension-advisory', $output['5.0.0']);
+      $this->assertArrayNotHasKey('extAdvisory', $output['5.0.0']);
     }
   }
 
@@ -65,7 +65,7 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
     $this->assertEquals(200, $response->getStatusCode());
 
     $content = $response->getContent();
-    $this->assertStringContainsString('5.0.0:extension-advisory:name', $content);
+    $this->assertStringContainsString('5.0.0:extAdvisory:name', $content);
     $this->assertStringContainsString('Action Provider', $content);
   }
 

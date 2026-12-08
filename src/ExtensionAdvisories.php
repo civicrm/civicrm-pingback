@@ -1,7 +1,7 @@
 <?php
 namespace Pingback;
 
-class ExtensionSecurity {
+class ExtensionAdvisories {
 
   const OPERATORS = ['>', '>=', '<', '<=', '=', '!=', 'BETWEEN'];
 

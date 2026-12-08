@@ -2,7 +2,7 @@
 namespace Pingback\Report;
 
 use Pingback\E as E;
-use Pingback\Message\ExtensionSecurityMessage;
+use Pingback\Message\ExtensionAdvisoryMessage;
 use Pingback\Message\PatchMessage;
 use Pingback\Message\UpgradeMessage;
 use Pingback\PingbackSubmission;
@@ -63,7 +63,7 @@ class SummaryReport extends ReportBase {
   protected array $messageClasses = [
     PatchMessage::class,
     UpgradeMessage::class,
-    ExtensionSecurityMessage::class,
+    ExtensionAdvisoryMessage::class,
   ];
 
   public function __construct(PingbackSubmission $pingback, ?string $fileName = NULL) {

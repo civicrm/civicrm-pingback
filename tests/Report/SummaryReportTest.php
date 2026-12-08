@@ -139,17 +139,17 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
 
     $output = json_decode($response->getContent(), TRUE);
     if ($expectMessage) {
-      $this->assertArrayHasKey('extension-advisory', $output);
-      $this->assertEquals('extension-advisory', $output['extension-advisory']['name']);
-      $this->assertEquals('Extension Security Advisory', $output['extension-advisory']['title']);
-      $this->assertEquals('critical', $output['extension-advisory']['severity']);
-      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['extension-advisory']['message']);
-      $this->assertStringContainsString('CIVI-CONTRIB-2026-01', $output['extension-advisory']['message']);
-      $this->assertStringContainsString('Action Provider', $output['extension-advisory']['message']);
-      $this->assertStringContainsString('critical; fixed in v1.204 on 2026-12-02', $output['extension-advisory']['message']);
+      $this->assertArrayHasKey('extAdvisory', $output);
+      $this->assertEquals('extAdvisory', $output['extAdvisory']['name']);
+      $this->assertEquals('Extension Security Advisory', $output['extAdvisory']['title']);
+      $this->assertEquals('critical', $output['extAdvisory']['severity']);
+      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['extAdvisory']['message']);
+      $this->assertStringContainsString('CIVI-CONTRIB-2026-01', $output['extAdvisory']['message']);
+      $this->assertStringContainsString('Action Provider', $output['extAdvisory']['message']);
+      $this->assertStringContainsString('critical; fixed in v1.204 on 2026-12-02', $output['extAdvisory']['message']);
     }
     else {
-      $this->assertArrayNotHasKey('extension-advisory', $output);
+      $this->assertArrayNotHasKey('extAdvisory', $output);
     }
   }
 
