@@ -25,11 +25,12 @@ class PingbackSubmission {
   public ?int $id;
 
   public static function createFromGlobals(): PingbackSubmission {
-    if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
-      return PingbackSubmission::parsePostRequest();
+    $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
+    if (!empty($request->request->get('sid')) || !empty($request->request->get('hash'))) {
+      return static::parsePostRequest($request);
     }
     else {
-      return PingbackSubmission::parseGetRequest();
+      return static::parseGetRequest($request);
     }
   }
 
@@ -46,12 +47,13 @@ class PingbackSubmission {
    * CiviCRM 4.3 and later sends a POST request in array format
    * Which includes stats on installed components/extensions
    */
-  public static function parsePostRequest(): PingbackSubmission {
+  public static function parsePostRequest(\Symfony\Component\HttpFoundation\Request $request): PingbackSubmission {
     $pingback = new PingbackSubmission();
-    $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $inputParams = array_merge($request->query->all(), $request->request->all());
+    $pingback->stats = SQL::filterRecord('stats', $inputParams);
     $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
-    $pingback->entities = $_POST['entities'] ?? [];
-    $pingback->extensions = $_POST['extensions'] ?? [];
+    $pingback->entities = $request->request->all()['entities'] ?? [];
+    $pingback->extensions = $request->request->all()['extensions'] ?? [];
     return $pingback;
   }
 
@@ -59,11 +61,10 @@ class PingbackSubmission {
    * CiviCRM 4.2 and earlier sent all params in the url of a GET request
    * It did not report on installed components/extensions
    */
-  public static function parseGetRequest(?string $queryString = NULL): PingbackSubmission {
-    // FIXME: This is arbitrary LLM parameter-insertion.
-    $queryString ??= $_SERVER['QUERY_STRING'] ?? '';
+  public static function parseGetRequest(\Symfony\Component\HttpFoundation\Request $request): PingbackSubmission {
     $pingback = new PingbackSubmission();
-    $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $inputParams = array_merge($request->query->all(), $request->request->all());
+    $pingback->stats = SQL::filterRecord('stats', $inputParams);
     $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
 
     $entityTypes = [
@@ -74,10 +75,10 @@ class PingbackSubmission {
     ];
     $entityStats = [];
     foreach ($entityTypes as $name) {
-      if (isset($_GET[$name])) {
+      if ($request->query->has($name)) {
         $entityStats[] = [
           'name' => $name,
-          'size' => $_GET[$name],
+          'size' => $request->query->get($name),
         ];
       }
     }
@@ -86,6 +87,7 @@ class PingbackSubmission {
 
     // The following notation is not historically used, but it can be handy for devPreview.
     // "?ext_foobar=1.2.3&ext_org.example.whizbang=4.5.6"
+    $queryString = $request->getQueryString() ?? $request->server->get('QUERY_STRING') ?? '';
     if (preg_match_all('/(?:^|&)ext_([^=]+)=([^&]*)/', $queryString, $matches, PREG_SET_ORDER)) {
       foreach ($matches as $match) {
         $pingback->extensions[] = [

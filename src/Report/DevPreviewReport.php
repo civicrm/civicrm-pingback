@@ -41,8 +41,7 @@ class DevPreviewReport extends ReportBase {
 
   public function __construct(Request $request, ?PingbackSubmission $pingback = NULL) {
     $this->request = $request;
-    $this->pingback = $pingback ?? \Pingback\PingbackSubmission::parseGetRequest($request->getQueryString());
-    // $this->pingback = $pingback;
+    $this->pingback = $pingback ?? \Pingback\PingbackSubmission::parseGetRequest($request);
   }
 
   public function handleRequest() {
