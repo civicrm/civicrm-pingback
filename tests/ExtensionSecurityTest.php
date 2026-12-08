@@ -76,4 +76,40 @@ class ExtensionSecurityTest extends TestCase {
     $this->assertEmpty($messages);
   }
 
+  public function testValidJson(): void {
+    $advisories = ExtensionSecurity::read();
+    foreach ($advisories as $advisoryId => $advisory) {
+      $this->assertEquals('valid', ExtensionSecurity::checkAdvisory($advisoryId, $advisory));
+    }
+  }
+
+  /**
+   * @dataProvider getCheckAdvisoryExamples
+   */
+  public function testCheckAdvisory(string $advisoryId, array $advisory, string $expectedResult): void {
+    $this->assertEquals($expectedResult, ExtensionSecurity::checkAdvisory($advisoryId, $advisory));
+  }
+
+  public function getCheckAdvisoryExamples(): array {
+    $validAdvisory = [
+      'extensionKey' => 'my-ext',
+      'extensionTitle' => 'My Extension',
+      'securityRisk' => 'Critical',
+      'affectVersion' => [['<=', '1.0.0']],
+      'fixVersion' => ['1.0.1'],
+      'publicationDate' => '2026-12-02',
+    ];
+
+    return [
+      'valid' => ['CIVI-CONTRIB-2026-01', $validAdvisory, 'valid'],
+      'invalid id' => ['INVALID-ID', $validAdvisory, 'invalid-id'],
+      'missing extensionKey' => ['CIVI-CONTRIB-2026-01', array_merge($validAdvisory, ['extensionKey' => '']), 'invalid-extensionKey'],
+      'missing extensionTitle' => ['CIVI-CONTRIB-2026-01', array_merge($validAdvisory, ['extensionTitle' => '']), 'invalid-extensionTitle'],
+      'missing securityRisk' => ['CIVI-CONTRIB-2026-01', array_merge($validAdvisory, ['securityRisk' => '']), 'invalid-securityRisk'],
+      'invalid affectVersion op' => ['CIVI-CONTRIB-2026-01', array_merge($validAdvisory, ['affectVersion' => [['INVALID', '1.0.0']]]), 'invalid-affectVersion'],
+      'invalid affectVersion between missing param' => ['CIVI-CONTRIB-2026-01', array_merge($validAdvisory, ['affectVersion' => [['BETWEEN', '1.0.0']]]), 'invalid-affectVersion'],
+      'invalid publicationDate' => ['CIVI-CONTRIB-2026-01', array_merge($validAdvisory, ['publicationDate' => '2026/12/02']), 'invalid-publicationDate'],
+    ];
+  }
+
 }
