@@ -2,6 +2,7 @@
 namespace Pingback\Message;
 
 use Pingback\E;
+use Pingback\PingbackSubmission;
 use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
 use Pingback\Widget;
@@ -11,7 +12,7 @@ class UpgradeMessage {
   public function __construct(
     protected E $e,
     protected VersionAnalyzer $va,
-    protected string $userVer
+    protected ?PingbackSubmission $pingback
   ) {}
 
   /**
@@ -20,13 +21,12 @@ class UpgradeMessage {
   public function createMessages(): array {
     $e = $this->e;
     $va = $this->va;
-    $userVer = $this->userVer;
-    $userBranch = VersionNumber::getMinor($userVer);
+    $userBranch = VersionNumber::getMinor($this->pingback->getVersion());
     $latestStableBranch = $va->findLatestBranchByStatus('stable');
     $latestStableVer = $va->findLatestRelease($latestStableBranch);
 
     $tsVars = [
-      '{userVer}' => htmlentities($userVer),
+      '{userVer}' => htmlentities($this->pingback->getVersion()),
       '{userBranch}' => htmlentities($userBranch),
       '{latestStableVer}' => htmlentities($latestStableVer['version']),
       '{latestStableBranch}' => htmlentities($latestStableBranch),
@@ -90,7 +90,7 @@ class UpgradeMessage {
     $va = $this->va;
     $e = $this->e;
 
-    $versionDetails = $va->findReleaseByVersion($this->userVer);
+    $versionDetails = $va->findReleaseByVersion($this->pingback->getVersion());
     $secDate = $va->findLatestSecurityDate();
 
     if (is_null($versionDetails)
@@ -105,9 +105,8 @@ class UpgradeMessage {
 
   protected function createBranchList(): string {
     $va = $this->va;
-    $userVer = $this->userVer;
 
-    $branchVers = $va->findNewerBranches($userVer);
+    $branchVers = $va->findNewerBranches($this->pingback->getVersion());
     if (!$branchVers) {
       return '';
     }

@@ -70,7 +70,7 @@ class SummaryReport extends ReportBase {
     $this->pingback = $pingback;
 
     $this->messages = [
-      new PatchMessage($this->e, $this->va, $this->userVer, $this->pingback),
+      new PatchMessage($this->e, $this->va, $this->pingback),
       new UpgradeMessage($this->e, $this->va, $this->pingback),
       new ExtensionSecurityMessage($this->e, $this->va, $this->pingback),
     ];

@@ -3,6 +3,7 @@ namespace Pingback\Message;
 
 use Pingback\E;
 use Pingback\HTML;
+use Pingback\PingbackSubmission;
 use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
 use Pingback\Widget;
@@ -12,7 +13,7 @@ class PatchMessage {
   public function __construct(
     protected E $e,
     protected VersionAnalyzer $va,
-    protected string $userVer
+    protected ?PingbackSubmission $pingback
   ) {}
 
   /**
@@ -21,7 +22,7 @@ class PatchMessage {
   public function createMessages(): array {
     $e = $this->e;
     $va = $this->va;
-    $userVer = $this->userVer;
+    $userVer = $this->pingback->getVersion();
     $tsVars = [
       '{userVer}' => htmlentities($userVer),
       '{userBranch}' => htmlentities(VersionNumber::getMinor($userVer)),
@@ -63,7 +64,7 @@ class PatchMessage {
   protected function createPatchList(): string {
     $e = $this->e;
     $va = $this->va;
-    $userVer = $this->userVer;
+    $userVer = $this->pingback->getVersion();
 
     $parts = [];
     foreach ($va->findPatchReleases($userVer) as $release) {
