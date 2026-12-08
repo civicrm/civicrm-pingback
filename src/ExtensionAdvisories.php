@@ -5,6 +5,13 @@ class ExtensionAdvisories {
 
   const OPERATORS = ['>', '>=', '<', '<=', '=', '!=', 'BETWEEN'];
 
+  /**
+   * Get a list of advisories
+   *
+   * @return array
+   *   Ex: ['CIVI-CONTRIB-1234' => ['extensionKey' => 'mymodule', 'extensionTitle', 'affectVersion' => ..., 'fixVersion' => ..., 'publicationDate' => ...]]
+   * @throws \Exception
+   */
   public static function read(): array {
     $file = dirname(__DIR__) . '/data/extension-advisories.php';
     $advisories = require $file;
@@ -15,10 +22,13 @@ class ExtensionAdvisories {
   }
 
   /**
-   * FIXME: Document array shapes
+   * Determine if this advisory affects the extension on this site.
    *
    * @param array $extensionPing
+   *   Submitted information about the site's extension.
+   *   Ex: ['stat_id' => 100, 'name' => 'mymodule', 'enabled' => 1, 'version' => '1.2.3']
    * @param array $advisory
+   *   Ex: ['extensionKey' => 'mymodule', 'extensionTitle', 'affectVersion' => ..., 'fixVersion' => ..., 'publicationDate' => ...]
    * @return bool
    *   TRUE if $advisory is relevant to $extensionPing.
    */
@@ -34,10 +44,18 @@ class ExtensionAdvisories {
   }
 
   /**
-   * FIXME: Document array shapes
+   * Determine if a specific $version matches any of the $affectVersions constraints.
    *
    * @param string $version
+   *   Ex: '1.4.0'
    * @param array $affectVersions
+   *   List of constraints. Matching any ONE constraint means that you are affected.
+   *
+   *   Ex: Fix in 1.5.0. Affected in all prior versions.
+   *   Ex: [['<', '1.5.0']]
+   *
+   *   Ex: Concurrent fixes in 1.3.21 and 1.4.3.
+   *   Ex: [['BETWEEN', '1.0.0', '1.3.20'], ['BETWEEN', '1.4.0', '1.4.2']
    * @return bool
    */
   public static function matchVersion(string $version, array $affectVersions): bool {
