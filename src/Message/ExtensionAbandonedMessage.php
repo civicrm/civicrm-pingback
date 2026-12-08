@@ -6,6 +6,7 @@ use Pingback\E;
 use Pingback\HTML;
 use Pingback\PingbackSubmission;
 use Pingback\VersionAnalyzer;
+use Pingback\Widget;
 
 class ExtensionAbandonedMessage implements MessageInterface {
 
@@ -41,9 +42,7 @@ class ExtensionAbandonedMessage implements MessageInterface {
       fn($k, $v) => HTML::li(raw: sprintf('<em>%s</em> (<code>%s</code>)', htmlentities($v['title']), htmlentities($k))))
     );
     $parts[] = HTML::p(raw: $this->e->ts('{extension_abandoned_footer}'));
-
-    // Ideally, the following usage note can be deprecated or replaced when a future version of CiviCRM provides nicer UX.
-    $parts[] = HTML::p(raw: $this->e->ts('{message_staleness_warning}'));
+    $parts[] = Widget::stalenessWarning($this->pingback->getVersion(), $this->e);
 
     return [
       [
