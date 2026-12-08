@@ -20,6 +20,14 @@
   "{patch_insecure_message}": "<p>The site is running {userVer}. Additional patches are available:</p>{patchList}",
 
   "{patch_normal_title}": "CiviCRM Patch Available",
-  "{patch_normal_message}": "<p>The site is running {userVer}. Additional patches are available:</p>{patchList}"
+  "{patch_normal_message}": "<p>The site is running {userVer}. Additional patches are available:</p>{patchList}",
 
+  "{extension_advisory_title}": "Extension Security Advisory",
+  "{extension_advisory_found}": "Advisories have been issued for the following extensions:",
+  "{extension_advisory_cta}": "These extensions have been used recently on your system. Please apply updates or take other steps to limit the effect.",
+  "{extension_advisory_usage_note}": "(<em>In most systems, this message is updated every 3 days. To update immediately, please call APIv3's <code>Job.versionCheck</code>.</em>)",
+  "{extension_advisory_item}": "{saLink}: {extTitle} (<em>{risk}; {fixStatus}</em>)",
+  "{extension_advisory_fixed}": "fixed in v{fixVer} on {date}",
+  "{extension_advisory_nofix}": "no fix available as of {date}"
 }
+

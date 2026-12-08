@@ -1,6 +1,7 @@
 <?php
 namespace Pingback\Message;
 
+use Pingback\Arrays;
 use Pingback\E;
 use Pingback\ExtensionSecurity;
 use Pingback\HTML;
@@ -39,46 +40,46 @@ class ExtensionSecurityMessage implements MessageInterface {
       return [];
     }
 
-    $lis = [];
-    foreach ($matchedAdvisories as $advisoryId => $advisory) {
-      $url = 'https://civicrm.org/advisory/' . strtolower($advisoryId);
-      $title = $advisory['extensionTitle'];
-      $risk = strtolower($advisory['securityRisk']);
+    $parts = [];
+    $parts[] = HTML::p(raw: $this->e->ts('{extension_advisory_found}'));
+    $parts[] = HTML::ul(raw: Arrays::mapImplodeKV($matchedAdvisories,
+      fn($k, $v) => HTML::li(raw: $this->renderAdvisoryItem($k, $v)))
+    );
+    $parts[] = HTML::p(raw: $this->e->ts('{extension_advisory_cta}'));
 
-      if (!empty($advisory['fixVersion'])) {
-        $fixVer = is_array($advisory['fixVersion']) ? implode(', v', $advisory['fixVersion']) : $advisory['fixVersion'];
-        $fixStatus = sprintf('fixed in v%s on %s', $fixVer, $advisory['publicationDate']);
-      }
-      else {
-        $fixStatus = sprintf('no fix available as of %s', $advisory['publicationDate']);
-      }
-
-      $linkHtml = Widget::extLink($advisoryId, $url);
-      $titleHtml = htmlentities($title);
-      $metaHtml = HTML::em(text: sprintf('%s; %s', $risk, $fixStatus));
-
-      $lis[] = HTML::li(raw: sprintf('%s: %s (%s)', $linkHtml, $titleHtml, $metaHtml));
-    }
-
-    $ulHtml = HTML::ul(raw: $lis);
-    $p1 = HTML::p(text: 'Advisories have been issued for the following extensions:');
-    $p2 = HTML::p(text: 'These extensions have been used recently on your system. Please apply updates or take other steps to limit the effect.');
-    $p3 = HTML::p(raw: sprintf('(%s)', HTML::em(raw: [
-      'In most systems, this message is updated every 3 days. To update immediately, please call APIv3\'s ',
-      HTML::code(text: 'Job.versionCheck'),
-      '.',
-    ])));
-
-    $messageHtml = implode('', [$p1, $ulHtml, $p2, $p3]);
+    // Ideally, the following usage note can be deprecated or replaced when a future version of CiviCRM provides nicer UX.
+    $parts[] = HTML::p(raw: $this->e->ts('{extension_advisory_usage_note}'));
 
     return [
       [
         'name' => 'extension-advisory',
         'severity' => Severity::max($severities),
-        'title' => 'Extension Security Advisory',
-        'message' => $messageHtml,
+        'title' => $this->e->ts('{extension_advisory_title}'),
+        'message' => implode("", $parts),
       ],
     ];
+  }
+
+  protected function renderAdvisoryItem(string $advisoryId, array $advisory): string {
+    if (!empty($advisory['fixVersion'])) {
+      $fixVer = is_array($advisory['fixVersion']) ? implode(', v', $advisory['fixVersion']) : $advisory['fixVersion'];
+      $fixStatus = $this->e->ts('{extension_advisory_fixed}', [
+        '{fixVer}' => $fixVer,
+        '{date}' => $advisory['publicationDate'],
+      ]);
+    }
+    else {
+      $fixStatus = $this->e->ts('{extension_advisory_nofix}', [
+        '{date}' => $advisory['publicationDate'],
+      ]);
+    }
+
+    return $this->e->ts("{extension_advisory_item}", [
+      '{saLink}' => Widget::extLink($advisoryId, 'https://civicrm.org/advisory/' . urlencode(strtolower($advisoryId))),
+      '{extTitle}' => htmlentities($advisory['extensionTitle']),
+      '{risk}' => htmlentities(strtolower($advisory['securityRisk'])),
+      '{fixStatus}' => htmlentities($fixStatus),
+    ]);
   }
 
   /**
