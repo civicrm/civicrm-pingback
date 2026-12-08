@@ -22,7 +22,7 @@ class SummaryReport extends ReportBase {
    */
   public static function generate(Request $request, array $options = []) {
     try {
-      $sr = new SummaryReport($request, NULL, $options['pingback'] ?? NULL);
+      $sr = new SummaryReport($options['pingback'], NULL);
       return $sr->handleRequest();
     }
     catch (\Exception $e) {
@@ -56,22 +56,22 @@ class SummaryReport extends ReportBase {
   protected $e;
 
   /**
-   * @var \Pingback\PingbackSubmission|null
+   * @var \Pingback\PingbackSubmission
    */
   protected $pingback;
 
   protected array $messages;
 
-  public function __construct(Request $request, ?string $fileName = NULL, ?PingbackSubmission $pingback = NULL) {
+  public function __construct(PingbackSubmission $pingback, ?string $fileName = NULL) {
     $this->va = new VersionAnalyzer(\Pingback\VersionsFile::read($fileName));
-    $this->userVer = VersionNumber::getPatch($request->get('version', ''));
+    $this->userVer = $pingback->getVersion();
     $this->e = new E(dirname(dirname(__DIR__)) . '/messages', ['en_US']);
     VersionNumber::assertWellFormed($this->userVer);
     $this->pingback = $pingback;
 
     $this->messages = [
-      new PatchMessage($this->e, $this->va, $this->userVer),
-      new UpgradeMessage($this->e, $this->va, $this->userVer),
+      new PatchMessage($this->e, $this->va, $this->userVer, $this->pingback),
+      new UpgradeMessage($this->e, $this->va, $this->pingback),
       new ExtensionSecurityMessage($this->e, $this->va, $this->pingback),
     ];
   }

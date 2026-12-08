@@ -48,11 +48,10 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
    * @dataProvider getExamples
    */
   public function testSeverityAndTitle($jsonFile, $version, $msgName, $expectSeverity, $expectTitle) {
-    $request = new Request([
-      'format' => 'summary',
+    $pingback = PingbackSubmission::createMock([
       'version' => $version,
     ]);
-    $report = new SummaryReport($request, dirname(__DIR__) . DIRECTORY_SEPARATOR . $jsonFile);
+    $report = new SummaryReport($pingback, dirname(__DIR__) . DIRECTORY_SEPARATOR . $jsonFile);
     $response = $report->handleRequest();
     $output = json_decode($response->getContent(), 1);
 
@@ -100,11 +99,10 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
   public function testWellFormedWithDefaultData($version) {
     $validSeverities = ['info', 'notice', 'warning', 'critical'];
 
-    $request = new Request([
-      'format' => 'summary',
+    $pingback = PingbackSubmission::createMock([
       'version' => $version,
     ]);
-    $report = new SummaryReport($request);
+    $report = new SummaryReport($pingback);
     $response = $report->handleRequest();
     $this->assertTrue(!empty($response->getContent()));
     $this->assertEquals(200, $response->getStatusCode());
@@ -124,18 +122,19 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
    * @dataProvider getExtensionMessageExamples
    */
   public function testExtensionMessages(string $extVersion, bool $expectMessage) {
-    $request = new Request([
-      'format' => 'summary',
+    $stats = [
       'version' => '5.0.0',
-    ]);
-    $pingback = new PingbackSubmission();
-    $pingback->extensions = [
+    ];
+
+    $request = new Request(['format' => 'summary', ...$stats]);
+    $pingback = PingbackSubmission::createMock($stats, extensions: [
       [
         'name' => 'org.example.foobar',
         'enabled' => 1,
         'version' => $extVersion,
       ],
-    ];
+
+    ]);
 
     $response = SummaryReport::generate($request, ['pingback' => $pingback]);
     $output = json_decode($response->getContent(), TRUE);

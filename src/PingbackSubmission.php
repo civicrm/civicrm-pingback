@@ -33,6 +33,15 @@ class PingbackSubmission {
     }
   }
 
+  public static function createMock(array $stats, array $entities = [], array $extensions = []): PingbackSubmission {
+    $pingback = new PingbackSubmission();
+    $pingback->stats = SQL::filterRecord('stats', $stats);
+    $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
+    $pingback->entities = $entities;
+    $pingback->extensions = $extensions;
+    return $pingback;
+  }
+
   /**
    * CiviCRM 4.3 and later sends a POST request in array format
    * Which includes stats on installed components/extensions
@@ -88,6 +97,16 @@ class PingbackSubmission {
     }
 
     return $pingback;
+  }
+
+  /**
+   * Get the CiviCRM version (normalized to `X.Y.Z`);
+   *
+   * @return string
+   *   Ex: '4.5.6', '7.8.beta2'
+   */
+  public function getVersion(): string {
+    return VersionNumber::getPatch($this->stats['version']);
   }
 
   public function save(): PingbackSubmission {

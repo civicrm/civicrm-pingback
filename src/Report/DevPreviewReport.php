@@ -51,12 +51,10 @@ class DevPreviewReport extends ReportBase {
     $msgs = [];
     foreach ($versions as $version) {
       VersionNumber::assertWellFormed($version);
-      $fakeRequest = new Request([
-        'format' => 'summary',
-        'version' => $version,
-      ]);
+      $fakePingback = clone $this->pingback;
+      $fakePingback->stats['version'] = $version;
 
-      $sr = new SummaryReport($fakeRequest, VersionsFile::getFileName($this->request->get('versionsFile', '')), $this->pingback);
+      $sr = new SummaryReport($fakePingback, VersionsFile::getFileName($this->request->get('versionsFile', '')));
       $msgs[$version] = json_decode($sr->handleRequest()->getContent(), 1);
     }
 
