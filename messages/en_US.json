@@ -28,7 +28,7 @@
 
   "{extension_advisory_title}": "Extension Security Advisory",
   "{extension_advisory_found}": "Advisories have been issued for the following extensions:",
-  "{extension_advisory_cta}": "These extensions have been used recently on your system. Please apply updates or take other steps to limit the effect.",
+  "{extension_advisory_cta}": "These extensions have been used recently on your system. Please review pending updates or take other steps to limit the effect.",
   "{extension_advisory_item}": "{saLink}: {extTitle} (<em>{risk}; {fixStatus}</em>)",
   "{extension_advisory_fixed}": "fixed in v{fixVer} on {date}",
   "{extension_advisory_nofix}": "no fix available as of {date}",
