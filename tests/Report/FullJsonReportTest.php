@@ -17,7 +17,7 @@ class FullJsonReportTest extends \PHPUnit\Framework\TestCase {
    */
   public function testVersionFiltering(string $requestedVersion, array $expectedPresentBranches, array $expectedAbsentBranches) {
     $request = new Request(['version' => $requestedVersion]);
-    $response = FullJsonReport::generate($request);
+    $response = FullJsonReport::run($request);
 
     $this->assertEquals(200, $response->getStatusCode());
     $this->assertEquals('application/json', $response->headers->get('Content-Type'));
@@ -58,10 +58,10 @@ class FullJsonReportTest extends \PHPUnit\Framework\TestCase {
   }
 
   public function testEmptyOrInvalidVersionReturnsAll() {
-    $allResponse = FullJsonReport::generate(new Request());
+    $allResponse = FullJsonReport::run(new Request());
     $allData = json_decode($allResponse->getContent(), TRUE);
 
-    $invalidResponse = FullJsonReport::generate(new Request(['version' => 'not-a-version']));
+    $invalidResponse = FullJsonReport::run(new Request(['version' => 'not-a-version']));
     $invalidData = json_decode($invalidResponse->getContent(), TRUE);
 
     $this->assertEquals(200, $allResponse->getStatusCode());
@@ -73,7 +73,7 @@ class FullJsonReportTest extends \PHPUnit\Framework\TestCase {
 
   public function testCustomVersionsFile() {
     $request = new Request(['version' => '5.10.0', 'versionsFile' => 'ex3.json']);
-    $response = FullJsonReport::generate($request);
+    $response = FullJsonReport::run($request);
 
     $data = json_decode($response->getContent(), TRUE);
     $this->assertArrayHasKey('5.10', $data);
@@ -82,7 +82,7 @@ class FullJsonReportTest extends \PHPUnit\Framework\TestCase {
 
   public function testDowngradeStatuses() {
     $request = new Request();
-    $response = FullJsonReport::generate($request);
+    $response = FullJsonReport::run($request);
     $data = json_decode($response->getContent(), TRUE);
 
     foreach ($data as $branchVer => $branchDef) {

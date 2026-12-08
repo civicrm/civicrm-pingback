@@ -2,7 +2,11 @@
 
 namespace Pingback;
 
+use Symfony\Component\HttpFoundation\Request;
+
 class PingbackSubmission {
+
+  public Request $request;
 
   /**
    * @var array|null
@@ -24,25 +28,35 @@ class PingbackSubmission {
 
   public ?int $id;
 
-  public static function createFromGlobals(): PingbackSubmission {
-    if (!empty($_POST['sid']) || !empty($_POST['hash'])) {
-      return PingbackSubmission::parsePostRequest();
+  public static function createFromRequest(Request $request): PingbackSubmission {
+    if (!empty($request->request->get('sid')) || !empty($request->request->get('hash'))) {
+      return static::parsePostRequest($request);
     }
     else {
-      return PingbackSubmission::parseGetRequest();
+      return static::parseGetRequest($request);
     }
+  }
+
+  public static function createMock(array $stats, array $entities = [], array $extensions = []): PingbackSubmission {
+    $pingback = new PingbackSubmission();
+    $pingback->stats = SQL::filterRecord('stats', $stats);
+    $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
+    $pingback->entities = $entities;
+    $pingback->extensions = $extensions;
+    return $pingback;
   }
 
   /**
    * CiviCRM 4.3 and later sends a POST request in array format
    * Which includes stats on installed components/extensions
    */
-  public static function parsePostRequest(): PingbackSubmission {
+  public static function parsePostRequest(Request $request): PingbackSubmission {
     $pingback = new PingbackSubmission();
-    $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $inputParams = array_merge($request->query->all(), $request->request->all());
+    $pingback->stats = SQL::filterRecord('stats', $inputParams);
     $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
-    $pingback->entities = $_POST['entities'] ?? [];
-    $pingback->extensions = $_POST['extensions'] ?? [];
+    $pingback->entities = $request->request->all()['entities'] ?? [];
+    $pingback->extensions = $request->request->all()['extensions'] ?? [];
     return $pingback;
   }
 
@@ -50,9 +64,10 @@ class PingbackSubmission {
    * CiviCRM 4.2 and earlier sent all params in the url of a GET request
    * It did not report on installed components/extensions
    */
-  public static function parseGetRequest(): PingbackSubmission {
+  public static function parseGetRequest(Request $request): PingbackSubmission {
     $pingback = new PingbackSubmission();
-    $pingback->stats = SQL::filterRecord('stats', $_REQUEST);
+    $inputParams = array_merge($request->query->all(), $request->request->all());
+    $pingback->stats = SQL::filterRecord('stats', $inputParams);
     $pingback->stats['geoip_isoCode'] = \Pingback\GeoIP::getIsoCode();
 
     $entityTypes = [
@@ -63,16 +78,43 @@ class PingbackSubmission {
     ];
     $entityStats = [];
     foreach ($entityTypes as $name) {
-      if (isset($_GET[$name])) {
+      if ($request->query->has($name)) {
         $entityStats[] = [
           'name' => $name,
-          'size' => $_GET[$name],
+          'size' => $request->query->get($name),
         ];
       }
     }
     $pingback->entities = $entityStats;
     $pingback->extensions = [];
+
+    // The following notation is not historically used, but it can be handy for devPreview.
+    // "?ext_foobar=1.2.3&ext_org.example.whizbang=4.5.6"
+    $queryString = $request->getQueryString() ?? $request->server->get('QUERY_STRING') ?? '';
+    if (preg_match_all('/(?:^|&)ext_([^=]+)=([^&]*)/', $queryString, $matches, PREG_SET_ORDER)) {
+      foreach ($matches as $match) {
+        $pingback->extensions[] = [
+          'name' => urldecode($match[1]),
+          'enabled' => 1,
+          'version' => urldecode($match[2]),
+        ];
+      }
+    }
+
     return $pingback;
+  }
+
+  /**
+   * Get the CiviCRM version (normalized to `X.Y.Z`);
+   *
+   * @return string
+   *   Ex: '4.5.6', '7.8.beta2'
+   */
+  public function getVersion(): string {
+    if (!isset($this->stats['version'])) {
+      throw new \Exception('Pingback to specify "version".');
+    }
+    return VersionNumber::getPatch($this->stats['version']);
   }
 
   public function save(): PingbackSubmission {

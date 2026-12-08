@@ -6,6 +6,7 @@ use Pingback\Responses;
 use Pingback\VersionsFile;
 use Pingback\VersionNumber;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Class DevPreviewReport
@@ -20,10 +21,9 @@ class DevPreviewReport extends ReportBase {
    * Send an HTML document with the executive summary.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
-   * @param array{pingback: \Pingback\PingbackSubmission} $options
    * @return \Symfony\Component\HttpFoundation\Response
    */
-  public static function generate(Request $request, array $options = []) {
+  public static function generate(Request $request): ?Response {
     $report = new static($request);
     return $report->handleRequest();
   }
@@ -33,8 +33,14 @@ class DevPreviewReport extends ReportBase {
    */
   protected $request;
 
+  /**
+   * @var \Pingback\PingbackSubmission|null
+   */
+  protected $pingback;
+
   public function __construct(Request $request) {
     $this->request = $request;
+    $this->pingback = $request->attributes->get('pingback');
   }
 
   public function handleRequest() {
@@ -43,12 +49,10 @@ class DevPreviewReport extends ReportBase {
     $msgs = [];
     foreach ($versions as $version) {
       VersionNumber::assertWellFormed($version);
-      $fakeRequest = new Request([
-        'format' => 'summary',
-        'version' => $version,
-      ]);
+      $fakePingback = clone $this->pingback;
+      $fakePingback->stats['version'] = $version;
 
-      $sr = new SummaryReport($fakeRequest, VersionsFile::getFileName($this->request->get('versionsFile', '')));
+      $sr = new SummaryReport($fakePingback, VersionsFile::getFileName($this->request->get('versionsFile', '')));
       $msgs[$version] = json_decode($sr->handleRequest()->getContent(), 1);
     }
 

@@ -2,6 +2,7 @@
 
 namespace Pingback\Report;
 
+use Pingback\PingbackSubmission;
 use Symfony\Component\HttpFoundation\Request;
 
 class SummaryReportTest extends \PHPUnit\Framework\TestCase {
@@ -47,11 +48,10 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
    * @dataProvider getExamples
    */
   public function testSeverityAndTitle($jsonFile, $version, $msgName, $expectSeverity, $expectTitle) {
-    $request = new Request([
-      'format' => 'summary',
+    $pingback = PingbackSubmission::createMock([
       'version' => $version,
     ]);
-    $report = new SummaryReport($request, dirname(__DIR__) . DIRECTORY_SEPARATOR . $jsonFile);
+    $report = new SummaryReport($pingback, dirname(__DIR__) . DIRECTORY_SEPARATOR . $jsonFile);
     $response = $report->handleRequest();
     $output = json_decode($response->getContent(), 1);
 
@@ -99,11 +99,10 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
   public function testWellFormedWithDefaultData($version) {
     $validSeverities = ['info', 'notice', 'warning', 'critical'];
 
-    $request = new Request([
-      'format' => 'summary',
+    $pingback = PingbackSubmission::createMock([
       'version' => $version,
     ]);
-    $report = new SummaryReport($request);
+    $report = new SummaryReport($pingback);
     $response = $report->handleRequest();
     $this->assertTrue(!empty($response->getContent()));
     $this->assertEquals(200, $response->getStatusCode());
@@ -115,6 +114,50 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       $this->assertTrue(!empty($msg['message']));
       $this->assertTrue(in_array($msg['severity'], $validSeverities));
     }
+  }
+
+  /**
+   * @param string $extVersion
+   * @param bool $expectMessage
+   * @dataProvider getExtensionMessageExamples
+   */
+  public function testExtensionMessages(string $extVersion, bool $expectMessage) {
+    $request = new Request([
+      'format' => 'summary',
+    ], [
+      'sid' => 'fake_' . md5(random_bytes(10)),
+      'version' => '5.0.0',
+      'extensions' => [
+          [
+            'name' => 'action-provider',
+            'enabled' => 1,
+            'version' => $extVersion,
+          ],
+      ],
+    ]);
+    $response = SummaryReport::run($request);
+
+    $output = json_decode($response->getContent(), TRUE);
+    if ($expectMessage) {
+      $this->assertArrayHasKey('extAdvisory', $output);
+      $this->assertEquals('extAdvisory', $output['extAdvisory']['name']);
+      $this->assertEquals('Extension Security Advisory', $output['extAdvisory']['title']);
+      $this->assertEquals('critical', $output['extAdvisory']['severity']);
+      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['extAdvisory']['message']);
+      $this->assertStringContainsString('CIVI-CONTRIB-2026-01', $output['extAdvisory']['message']);
+      $this->assertStringContainsString('Action Provider', $output['extAdvisory']['message']);
+      $this->assertStringContainsString('critical; fixed in v1.204 on 2026-12-02', $output['extAdvisory']['message']);
+    }
+    else {
+      $this->assertArrayNotHasKey('extAdvisory', $output);
+    }
+  }
+
+  public function getExtensionMessageExamples() {
+    return [
+      'v1.200 (vulnerable, <= 1.203)' => ['1.200', TRUE],
+      'v1.204 (fixed, at fixVersion)' => ['1.204', FALSE],
+    ];
   }
 
 }

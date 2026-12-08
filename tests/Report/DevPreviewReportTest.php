@@ -21,12 +21,57 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
    * @dataProvider getExamples
    */
   public function testExampleFile($getArgs, $expectHtmlFile) {
-    parse_str($getArgs, $parsedGetArgs);
-    $request = new Request($parsedGetArgs);
-    $report = new DevPreviewReport($request);
-    $response = $report->handleRequest();
+    $request = Request::create('http://localhost/?' . $getArgs);
+    $response = DevPreviewReport::run($request);
     $expectHtml = file_get_contents($this->createPath($expectHtmlFile));
     $this->assertEquals($expectHtml, $response->getContent());
+  }
+
+  /**
+   * @param string $extVersion
+   * @param bool $expectMessage
+   * @dataProvider getExtensionMessageExamples
+   */
+  public function testExtensionMessages(string $extVersion, bool $expectMessage) {
+    $queryString = "format=devPreviewJson&versionsFile=ex1.json&versions=5.0.0&ext_action-provider=" . urlencode($extVersion);
+    $request = Request::create('http://localhost/?' . $queryString);
+
+    $response = DevPreviewReport::run($request);
+    $this->assertEquals(200, $response->getStatusCode());
+
+    $output = json_decode($response->getContent(), TRUE);
+    $this->assertIsArray($output);
+    $this->assertArrayHasKey('5.0.0', $output);
+
+    if ($expectMessage) {
+      $this->assertArrayHasKey('extAdvisory', $output['5.0.0']);
+      $this->assertEquals('extAdvisory', $output['5.0.0']['extAdvisory']['name']);
+      $this->assertEquals('Extension Security Advisory', $output['5.0.0']['extAdvisory']['title']);
+      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['5.0.0']['extAdvisory']['message']);
+      $this->assertStringContainsString('Action Provider', $output['5.0.0']['extAdvisory']['message']);
+    }
+    else {
+      $this->assertArrayNotHasKey('extAdvisory', $output['5.0.0']);
+    }
+  }
+
+  public function testExtensionMessagesHtml() {
+    $queryString = "format=devPreviewHtml&versionsFile=ex1.json&versions=5.0.0&ext_action-provider=1.200";
+    $request = Request::create('http://localhost/?' . $queryString);
+
+    $response = DevPreviewReport::run($request);
+    $this->assertEquals(200, $response->getStatusCode());
+
+    $content = $response->getContent();
+    $this->assertStringContainsString('5.0.0:extAdvisory:name', $content);
+    $this->assertStringContainsString('Action Provider', $content);
+  }
+
+  public function getExtensionMessageExamples() {
+    return [
+      'v1.200 (vulnerable, <= 1.203)' => ['1.200', TRUE],
+      'v1.204 (fixed, at fixVersion)' => ['1.204', FALSE],
+    ];
   }
 
   protected function createPath($file) {
