@@ -36,7 +36,7 @@ class PatchMessage implements MessageInterface {
           'name' => 'patch',
           'severity' => 'critical',
           'title' => $e->ts('{patch_insecure_title}'),
-          'message' => $e->ts('{patch_insecure_message}', $tsVars),
+          'message' => $e->ts('{patch_insecure_message}', $tsVars) . Widget::stalenessWarning($userVer, $e),
         ],
       ];
     }
@@ -46,7 +46,7 @@ class PatchMessage implements MessageInterface {
           'name' => 'patch',
           'severity' => $va->findHighestPatchSeverity($userVer),
           'title' => $e->ts('{patch_normal_title}'),
-          'message' => $e->ts('{patch_normal_message}', $tsVars),
+          'message' => $e->ts('{patch_normal_message}', $tsVars) . Widget::stalenessWarning($userVer, $e),
         ],
       ];
     }
