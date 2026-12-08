@@ -5,11 +5,11 @@ class ExtensionSecurity {
 
   const OPERATORS = ['>', '>=', '<', '<=', '=', '!=', 'BETWEEN'];
 
-  public static function read(?string $jsonFile = NULL): array {
-    $jsonFile ??= dirname(__DIR__) . '/extension-advisories.json';
-    $advisories = json_decode(file_get_contents($jsonFile), TRUE);
+  public static function read(): array {
+    $file = dirname(__DIR__) . '/data/extension-advisories.php';
+    $advisories = require $file;
     if (!$advisories) {
-      throw new \Exception("Failed to read $jsonFile");
+      throw new \Exception("Failed to read $file");
     }
     return $advisories;
   }
