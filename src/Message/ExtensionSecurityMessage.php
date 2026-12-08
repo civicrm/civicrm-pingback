@@ -8,7 +8,7 @@ use Pingback\PingbackSubmission;
 use Pingback\Severity;
 use Pingback\VersionAnalyzer;
 
-class ExtensionSecurityMessage {
+class ExtensionSecurityMessage implements MessageInterface {
 
   public function __construct(protected E $e, protected ?VersionAnalyzer $va, protected ?PingbackSubmission $pingback) {}
 

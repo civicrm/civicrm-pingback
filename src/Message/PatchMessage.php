@@ -8,13 +8,9 @@ use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
 use Pingback\Widget;
 
-class PatchMessage {
+class PatchMessage implements MessageInterface {
 
-  public function __construct(
-    protected E $e,
-    protected VersionAnalyzer $va,
-    protected ?PingbackSubmission $pingback
-  ) {}
+  public function __construct(protected E $e, protected VersionAnalyzer $va, protected ?PingbackSubmission $pingback) {}
 
   /**
    * @return array

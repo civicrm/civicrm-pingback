@@ -60,7 +60,11 @@ class SummaryReport extends ReportBase {
    */
   protected $pingback;
 
-  protected array $messages;
+  protected array $messageClasses = [
+    PatchMessage::class,
+    UpgradeMessage::class,
+    ExtensionSecurityMessage::class,
+  ];
 
   public function __construct(PingbackSubmission $pingback, ?string $fileName = NULL) {
     $this->va = new VersionAnalyzer(\Pingback\VersionsFile::read($fileName));
@@ -68,18 +72,14 @@ class SummaryReport extends ReportBase {
     $this->e = new E(dirname(dirname(__DIR__)) . '/messages', ['en_US']);
     VersionNumber::assertWellFormed($this->userVer);
     $this->pingback = $pingback;
-
-    $this->messages = [
-      new PatchMessage($this->e, $this->va, $this->pingback),
-      new UpgradeMessage($this->e, $this->va, $this->pingback),
-      new ExtensionSecurityMessage($this->e, $this->va, $this->pingback),
-    ];
   }
 
   public function handleRequest() {
     $msgs = [];
 
-    foreach ($this->messages as $message) {
+    foreach ($this->messageClasses as $messageClass) {
+      /** @var \Pingback\Message\MessageInterface $message */
+      $message = new $messageClass($this->e, $this->va, $this->pingback);
       foreach ($message->createMessages() as $msg) {
         $msgs[$msg['name']] = $msg;
       }
