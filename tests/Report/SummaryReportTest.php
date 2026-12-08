@@ -129,35 +129,35 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
     $request = new Request(['format' => 'summary', ...$stats]);
     $pingback = PingbackSubmission::createMock($stats, extensions: [
       [
-        'name' => 'org.example.foobar',
+        'name' => 'action-provider',
         'enabled' => 1,
         'version' => $extVersion,
       ],
-
     ]);
 
     $response = SummaryReport::generate($request, ['pingback' => $pingback]);
     $output = json_decode($response->getContent(), TRUE);
 
     if ($expectMessage) {
-      $this->assertArrayHasKey('org.example.foobar', $output);
-      $this->assertEquals('org.example.foobar', $output['org.example.foobar']['name']);
-      $this->assertEquals('Extension Security: Foobar', $output['org.example.foobar']['title']);
-      $this->assertMatchesRegularExpression('/Foobar .* is vulnerable to SQL injection./', $output['org.example.foobar']['message']);
-      $this->assertStringContainsString('https://civicrm.org/fixme', $output['org.example.foobar']['message']);
+      $this->assertArrayHasKey('extension-advisory', $output);
+      $this->assertEquals('extension-advisory', $output['extension-advisory']['name']);
+      $this->assertEquals('Extension Security Advisory', $output['extension-advisory']['title']);
+      $this->assertEquals('critical', $output['extension-advisory']['severity']);
+      $this->assertStringContainsString('https://civicrm.org/advisory/civi-contrib-2026-01', $output['extension-advisory']['message']);
+      $this->assertStringContainsString('CIVI-CONTRIB-2026-01', $output['extension-advisory']['message']);
+      $this->assertStringContainsString('Action Provider', $output['extension-advisory']['message']);
+      $this->assertStringContainsString('critical; fixed in v1.204 on 2026-12-02', $output['extension-advisory']['message']);
     }
     else {
-      $this->assertArrayNotHasKey('org.example.foobar', $output);
+      $this->assertArrayNotHasKey('extension-advisory', $output);
     }
   }
 
   public function getExtensionMessageExamples() {
     return [
-      'v1.0.0 (unaffected, before startVersion)' => ['1.0.0', FALSE],
-      'v1.8 (vulnerable, within startVersion and fixVersion)' => ['1.8', TRUE],
-      'v1.9 (fixed, at fixVersion)' => ['1.9', FALSE],
+      'v1.200 (vulnerable, <= 1.203)' => ['1.200', TRUE],
+      'v1.204 (fixed, at fixVersion)' => ['1.204', FALSE],
     ];
   }
 
 }
-
