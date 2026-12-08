@@ -22,6 +22,10 @@
   "{patch_normal_title}": "CiviCRM Patch Available",
   "{patch_normal_message}": "<p>The site is running {userVer}. Additional patches are available:</p>{patchList}",
 
+  "{extension_abandoned_title}":  "Extension Abandoned",
+  "{extension_abandoned_intro}":  "Some extensions are no longer maintained:",
+  "{extension_abandoned_footer}":  "You should consider disabling these or helping to find a new maintainer.",
+
   "{extension_advisory_title}": "Extension Security Advisory",
   "{extension_advisory_found}": "Advisories have been issued for the following extensions:",
   "{extension_advisory_cta}": "These extensions have been used recently on your system. Please apply updates or take other steps to limit the effect.",
