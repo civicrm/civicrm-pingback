@@ -32,7 +32,7 @@ class Widget {
       // I don't care enough to test JS widget on ancient UI's.
       $buttonClass = 'system-status-version-check-button';
       $refreshButton = HTML::a(
-        attrs: ['class' => $buttonClass],
+        attrs: ['class' => "$buttonClass btn btn-xs btn-link"],
         text: $e->ts('{refresh_now}')
       );
       $refreshButton .= <<<EOSCRIPT
