@@ -13,13 +13,15 @@ class ExtensionSecurity {
   }
 
   /**
+   * FIXME: Document array shapes
+   *
    * @param array $extensionPing
    * @param array $advisory
    * @return bool
    *   TRUE if $advisory is relevant to $extensionPing.
    */
   public static function matchAdvisory(array $extensionPing, array $advisory): bool {
-    // FIXME: Allow flag to attach advisories to disabled extensions.
+    // FIXME: Allow advisories to indicate they apply to "enabled" vs "disabled" extensions.
     if (empty($extensionPing['enabled']) || empty($extensionPing['version']) || empty($extensionPing['name'])) {
       return FALSE;
     }
@@ -30,6 +32,8 @@ class ExtensionSecurity {
   }
 
   /**
+   * FIXME: Document array shapes
+   *
    * @param string $version
    * @param array $affectVersions
    * @return bool
