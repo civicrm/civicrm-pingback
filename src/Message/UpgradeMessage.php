@@ -12,6 +12,8 @@ class UpgradeMessage implements MessageInterface {
   public function __construct(protected E $e, protected VersionAnalyzer $va, protected ?PingbackSubmission $pingback) {}
 
   /**
+   *  Generate a message about your -minor- version. Are you up-to-date with the current `MAJOR.MINOR`? What are you missing out on?
+   *
    * @return array
    */
   public function createMessages(): array {

@@ -15,6 +15,17 @@ class ExtensionAdvisoryMessage implements MessageInterface {
   public function __construct(protected E $e, protected ?VersionAnalyzer $va, protected ?PingbackSubmission $pingback) {}
 
   /**
+   * Generate a status-message to identify recent security-advisories for extensions.
+   *
+   * This is a slightly particular framing -- when writing, the original aim was to communicate
+   * if your system had an old/insecure extension installed. The pingback does tell us about
+   * the insecure extension. However, (at time of writing) the pingbacks are updated
+   * intermittently (e.g. every 3 days). If the admin intervenes (by upgrading or disabling
+   * or deleting the extension), then they will still have the same message(s).
+   *
+   * This message is -targeted- because you probably need to know about the advisory. But it is
+   * somewhat -noncommital- because we don't continuously monitor the state of each downstream system.
+   *
    * @return array
    */
   public function createMessages(): array {

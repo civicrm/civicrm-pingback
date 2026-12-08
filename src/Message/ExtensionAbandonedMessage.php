@@ -13,6 +13,8 @@ class ExtensionAbandonedMessage implements MessageInterface {
   }
 
   /**
+   * Generate a status-message to identify any abandoned extensions.
+   *
    * @return array
    */
   public function createMessages(): array {
