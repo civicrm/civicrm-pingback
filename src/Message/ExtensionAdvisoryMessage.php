@@ -48,7 +48,7 @@ class ExtensionAdvisoryMessage implements MessageInterface {
     $parts[] = HTML::p(raw: $this->e->ts('{extension_advisory_cta}'));
 
     // Ideally, the following usage note can be deprecated or replaced when a future version of CiviCRM provides nicer UX.
-    $parts[] = HTML::p(raw: $this->e->ts('{extension_advisory_usage_note}'));
+    $parts[] = HTML::p(raw: $this->e->ts('{message_staleness_warning}'));
 
     return [
       [
