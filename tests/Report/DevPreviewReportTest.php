@@ -22,9 +22,7 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
    */
   public function testExampleFile($getArgs, $expectHtmlFile) {
     $request = Request::create('http://localhost/?' . $getArgs);
-    // $pingback = new PingbackSubmission(); // TODO, inject sample pingback
-    $report = new DevPreviewReport($request);
-    $response = $report->handleRequest();
+    $response = DevPreviewReport::run($request);
     $expectHtml = file_get_contents($this->createPath($expectHtmlFile));
     $this->assertEquals($expectHtml, $response->getContent());
   }

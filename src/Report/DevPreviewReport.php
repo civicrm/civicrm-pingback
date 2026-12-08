@@ -2,7 +2,6 @@
 namespace Pingback\Report;
 
 use Pingback\E as E;
-use Pingback\PingbackSubmission;
 use Pingback\Responses;
 use Pingback\VersionsFile;
 use Pingback\VersionNumber;
@@ -25,7 +24,7 @@ class DevPreviewReport extends ReportBase {
    * @return \Symfony\Component\HttpFoundation\Response
    */
   public static function generate(Request $request): ?Response {
-    $report = new static($request, $request->attributes->get('pingback'));
+    $report = new static($request);
     return $report->handleRequest();
   }
 
@@ -39,9 +38,9 @@ class DevPreviewReport extends ReportBase {
    */
   protected $pingback;
 
-  public function __construct(Request $request, ?PingbackSubmission $pingback = NULL) {
+  public function __construct(Request $request) {
     $this->request = $request;
-    $this->pingback = $pingback ?? \Pingback\PingbackSubmission::parseGetRequest($request);
+    $this->pingback = $request->attributes->get('pingback');
   }
 
   public function handleRequest() {
