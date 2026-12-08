@@ -2,7 +2,11 @@
 
 namespace Pingback;
 
+use Symfony\Component\HttpFoundation\Request;
+
 class PingbackSubmission {
+
+  public Request $request;
 
   /**
    * @var array|null
@@ -24,8 +28,7 @@ class PingbackSubmission {
 
   public ?int $id;
 
-  public static function createFromGlobals(): PingbackSubmission {
-    $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
+  public static function createFromRequest(Request $request): PingbackSubmission {
     if (!empty($request->request->get('sid')) || !empty($request->request->get('hash'))) {
       return static::parsePostRequest($request);
     }
@@ -47,7 +50,7 @@ class PingbackSubmission {
    * CiviCRM 4.3 and later sends a POST request in array format
    * Which includes stats on installed components/extensions
    */
-  public static function parsePostRequest(\Symfony\Component\HttpFoundation\Request $request): PingbackSubmission {
+  public static function parsePostRequest(Request $request): PingbackSubmission {
     $pingback = new PingbackSubmission();
     $inputParams = array_merge($request->query->all(), $request->request->all());
     $pingback->stats = SQL::filterRecord('stats', $inputParams);
@@ -61,7 +64,7 @@ class PingbackSubmission {
    * CiviCRM 4.2 and earlier sent all params in the url of a GET request
    * It did not report on installed components/extensions
    */
-  public static function parseGetRequest(\Symfony\Component\HttpFoundation\Request $request): PingbackSubmission {
+  public static function parseGetRequest(Request $request): PingbackSubmission {
     $pingback = new PingbackSubmission();
     $inputParams = array_merge($request->query->all(), $request->request->all());
     $pingback->stats = SQL::filterRecord('stats', $inputParams);

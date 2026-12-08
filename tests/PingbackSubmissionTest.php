@@ -58,7 +58,7 @@ class PingbackSubmissionTest extends TestCase {
     $this->assertEquals('1.2.3', $submission->extensions[0]['version']);
   }
 
-  public function testCreateFromGlobalsSelectsPostWhenSidOrHashPresent(): void {
+  public function testCreateFromRequestSelectsPostWhenSidOrHashPresent(): void {
     $_POST = [
       'sid' => 'global_sid_789',
       'hash' => 'global_hash_101',
@@ -68,7 +68,8 @@ class PingbackSubmissionTest extends TestCase {
     $_GET = [];
     $_SERVER['REQUEST_METHOD'] = 'POST';
 
-    $submission = PingbackSubmission::createFromGlobals();
+    $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
+    $submission = PingbackSubmission::createFromRequest($request);
 
     $this->assertInstanceOf(PingbackSubmission::class, $submission);
     $this->assertEquals('WordPress', $submission->stats['uf']);
