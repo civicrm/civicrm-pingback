@@ -3,11 +3,10 @@ namespace Pingback\Message;
 
 use Pingback\E;
 use Pingback\ExtensionSecurity;
+use Pingback\HTML;
 use Pingback\PingbackSubmission;
 use Pingback\Severity;
 use Pingback\VersionAnalyzer;
-use function Pingback\Report\_li;
-use function Pingback\Report\_list;
 
 class ExtensionSecurityMessage {
 
@@ -39,7 +38,7 @@ class ExtensionSecurityMessage {
           if (!empty($message['detailsUrl'])) {
             $blurb .= sprintf(' (<a href="%s">%s</a>)', $message['detailsUrl'], 'details');
           }
-          $blurbs[] = _li($blurb);
+          $blurbs[] = HTML::li(raw: $blurb);
           $severities[] = $message['severity'];
         }
       }
@@ -47,7 +46,7 @@ class ExtensionSecurityMessage {
         $messages[] = [
           'name' => $extensionPing['name'],
           'title' => $extSec['title'],
-          'message' => _list($blurbs),
+          'message' => HTML::ul(raw: $blurbs),
           'severity' => Severity::max($severities),
         ];
       }

@@ -2,11 +2,13 @@
 namespace Pingback\Report;
 
 use Pingback\E as E;
+use Pingback\HTML;
 use Pingback\Message\ExtensionSecurityMessage;
 use Pingback\PingbackSubmission;
 use Pingback\Responses;
 use Pingback\VersionAnalyzer;
 use Pingback\VersionNumber;
+use Pingback\Widget;
 use Symfony\Component\HttpFoundation\Request;
 
 class SummaryReport extends ReportBase {
@@ -238,7 +240,7 @@ class SummaryReport extends ReportBase {
     $parts = [];
     foreach ($va->findPatchReleases($userVer) as $release) {
       $tsVars = [
-        '{version}' => _link(
+        '{version}' => Widget::extLink(
           $release['version'] . (empty($release['security']) ? '' : ' ' . $this->e->ts('(security)')),
           'https://download.civicrm.org/about/' . $release['version']
         ),
@@ -247,13 +249,13 @@ class SummaryReport extends ReportBase {
       ];
 
       if (empty($release['message'])) {
-        $parts[] = _li($e->ts('{version} ({date})', $tsVars));
+        $parts[] = HTML::li(raw: $e->ts('{version} ({date})', $tsVars));
       }
       else {
-        $parts[] = _li($e->ts('{version} ({date}): {message}', $tsVars));
+        $parts[] = HTML::li(raw: $e->ts('{version} ({date}): {message}', $tsVars));
       }
     }
-    return _list($parts);
+    return HTML::ul(raw: $parts);
   }
 
   public function createBranchList() {
@@ -272,17 +274,17 @@ class SummaryReport extends ReportBase {
       $tsVars = [
         '{branch}' => htmlentities($branchVer),
         '{branchMessage}' => $va->findBranchMessage($branchVer, ''),
-        '{firstVersion}' => _link($firstRelease['version'], 'https://download.civicrm.org/about/' . $firstRelease['version']),
+        '{firstVersion}' => Widget::extLink($firstRelease['version'], 'https://download.civicrm.org/about/' . $firstRelease['version']),
         '{firstDate}' => htmlentities($firstRelease['date']),
-        '{latestVersion}' => _link($latestRelease['version'], 'https://download.civicrm.org/about/' . $latestRelease['version']),
+        '{latestVersion}' => Widget::extLink($latestRelease['version'], 'https://download.civicrm.org/about/' . $latestRelease['version']),
         '{latestDate}' => isset($latestRelease['date']) ? htmlentities($latestRelease['date']) : '',
       ];
 
       if ($firstRelease['version'] === $latestRelease['version']) {
-        $branchVerSnippets[$branchVer] = _br(trim($this->e->ts('{branch_list_item}', $tsVars)));
+        $branchVerSnippets[$branchVer] = trim($this->e->ts('{branch_list_item}', $tsVars)) . '<br/>';
       }
       else {
-        $branchVerSnippets[$branchVer] = _br(trim($this->e->ts('{branch_list_item_patched}', $tsVars)));
+        $branchVerSnippets[$branchVer] = trim($this->e->ts('{branch_list_item_patched}', $tsVars)) . '<br/>';
       }
     }
 
@@ -292,36 +294,4 @@ class SummaryReport extends ReportBase {
     return implode('', $branchVerSnippets);
   }
 
-}
-
-function _para($s) {
-  if (is_array($s)) {
-    $s = implode(' ', $s);
-  }
-  return "<p>$s</p>";
-}
-
-function _list($s) {
-  if (is_array($s)) {
-    $s = implode(' ', $s);
-  }
-  return "<ul>\n$s</ul>";
-}
-
-function _li($s) {
-  if (is_array($s)) {
-    $s = implode(' ', $s);
-  }
-  return "<li>$s</li>";
-}
-
-function _br($s) {
-  if (is_array($s)) {
-    $s = implode(' ', $s);
-  }
-  return "$s<br/>";
-}
-
-function _link($label, $url, $target = '_blank') {
-  return sprintf("<a href=\"%s\" target=\"%s\">%s</a>", htmlentities($url), htmlentities($target), htmlentities($label));
 }
