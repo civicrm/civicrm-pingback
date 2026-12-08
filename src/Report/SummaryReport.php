@@ -27,7 +27,8 @@ class SummaryReport extends ReportBase {
       return $sr->handleRequest();
     }
     catch (\Exception $e) {
-      error_log(sprintf("SummaryReport failed (%s): %s\n%s", get_class($e), $e->getMessage(), $e->getTraceAsString()));
+      error_log(sprintf("SummaryReport failed (%s): %s\n%s\n\nRequest:\n-GET Query: %s\nPOST Payload: %s\n",
+        get_class($e), $e->getMessage(), $e->getTraceAsString(), http_build_query($request->query->all()), http_build_query($request->request->all())));
       $response = Responses::json([
         'malformed' => [
           'name' => 'malformed',

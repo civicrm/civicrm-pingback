@@ -111,6 +111,9 @@ class PingbackSubmission {
    *   Ex: '4.5.6', '7.8.beta2'
    */
   public function getVersion(): string {
+    if (!isset($this->stats['version'])) {
+      throw new \Exception('Pingback to specify "version".');
+    }
     return VersionNumber::getPatch($this->stats['version']);
   }
 
