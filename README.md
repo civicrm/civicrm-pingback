@@ -66,7 +66,8 @@ All variants accept additional parameters with technical details and statistics 
 
 ## Connect to development instance
 
-After installing a local instance of `civicrm-pingback`, you can instruct your CiviCRM instance to connect to it. For example:
+After installing a local instance of `civicrm-pingback`, you can instruct your CiviCRM instance to connect to it.
+This requires updating `CRM/Utils/VersionCheck.php`, as in:
 
 ```diff
 -  public $pingbackUrl = 'https://latest.civicrm.org/stable.php?format=summary';
