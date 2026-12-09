@@ -2,7 +2,11 @@
 
 namespace Pingback\Report;
 
+use Pingback\Arrays;
 use Pingback\PingbackSubmission;
+use Pingback\BranchAliases;
+use Pingback\VersionAnalyzer;
+use Pingback\VersionsFile;
 use Symfony\Component\HttpFoundation\Request;
 
 class SummaryReportTest extends \PHPUnit\Framework\TestCase {
@@ -70,23 +74,38 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
   /**
    * @return array
    */
-  public function getVersionNumbers() {
-    return [
-      ['4.5.beta1'],
-      ['4.5.0'],
-      ['4.5.10'],
-      ['4.6.alpha1'],
-      ['4.6.0'],
-      ['4.6.99'],
-      ['4.7.alpha2'],
-      ['4.7.0'],
-      ['4.7.28'],
-      ['5.0.beta1'],
-      ['5.0.0'],
-      ['5.0.1'],
-      ['5.999.beta1'],
-      ['5.999.0'],
+  public static function getVersionNumbers() {
+    $historical = [
+      '4.5.beta1',
+      '4.5.0',
+      '4.5.10',
+      '4.6.alpha1',
+      '4.6.0',
+      '4.6.99',
+      '4.7.alpha2',
+      '4.7.0',
+      '4.7.28',
+      '5.0.beta1',
+      '5.0.0',
+      '5.0.1',
+      '5.999.beta1',
+      '5.999.0',
     ];
+
+    $recent = [];
+    $va = new VersionAnalyzer(VersionsFile::read());
+    foreach (BranchAliases::read() as $branchRole => $branch) {
+      if ($branch === 'master' || $branch === 'rc') {
+        continue;
+      }
+      if ($release = $va->findLatestRelease($branch)) {
+        $recent[] = $release['version'];
+      }
+    }
+
+    $all = array_merge($historical, $recent);
+    $all = array_combine($all, $all);
+    return Arrays::map($all, fn($v) => [$v]);
   }
 
   /**
