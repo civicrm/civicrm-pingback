@@ -25,7 +25,7 @@ class Widget {
     }
 
     // How to refresh the message? Give textual notes, or live JS button? Debatable on multiple fronts.
-    $refreshNote = 'To check again, please call APIv3\'s <code>Job.versionCheck</code>.';
+    $refreshNote = '';
     $refreshButton = NULL;
 
 //     // This appears to work, but we should roll-out as a distinct change to the messaging ssytem.
@@ -49,7 +49,7 @@ class Widget {
 //     }
 
     return HTML::p(raw: $e->ts('{message_staleness_warning}', [
-      '{now}' => gmdate("Y-m-d H:i:s") . " UTC\n",
+      '{now}' => gmdate("Y-m-d H:i:s") . " UTC",
       '{refresh_blurb}' => $refreshButton ?? $refreshNote,
     ]));
   }
