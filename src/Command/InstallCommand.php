@@ -14,6 +14,7 @@ class InstallCommand extends Command {
       ->setName('install')
       ->setDescription('Install Pingback configuration and database')
       ->addOption('db', NULL, InputOption::VALUE_REQUIRED, 'Database DSN (e.g. mysql://user:pass@127.0.0.1:3307/dbname)')
+      ->addOption('test-url', NULL, InputOption::VALUE_REQUIRED, 'Base URL for testing (e.g. http://localhost:8000)')
       ->addOption('force', 'f', InputOption::VALUE_NONE, 'Override existing config files and database tables');
   }
 
@@ -37,7 +38,7 @@ class InstallCommand extends Command {
     $this->importDatabase($dbConfig, $sqlFile, $input->getOption('force'));
     $output->writeln("<info>Database schema initialized successfully.</info>");
 
-    $this->createConfigFile($dbConfig, $tplFile, $configFile, $input->getOption('force'));
+    $this->createConfigFile($dbConfig, $tplFile, $configFile, $input->getOption('force'), $input->getOption('test-url'));
     $output->writeln("<info>Created $configFile successfully.</info>");
 
     return 0;
@@ -138,8 +139,9 @@ class InstallCommand extends Command {
    * @param string $tplFile
    * @param string $configFile
    * @param bool $force
+   * @param string|null $testUrl
    */
-  public function createConfigFile(array $dbConfig, $tplFile, $configFile, bool $force) {
+  public function createConfigFile(array $dbConfig, $tplFile, $configFile, bool $force, ?string $testUrl = NULL) {
     if (file_exists($configFile) && !$force) {
       throw new \Exception("Config file already exists ($configFile). Use --force to overwrite all pre-existing data.");
     }
@@ -168,6 +170,17 @@ class InstallCommand extends Command {
     $content = preg_replace('/^\$dbname\s*=\s*[^;]+;/m', "\$dbname = $dbnameExport;", $content);
     $content = preg_replace('/^\$user\s*=\s*[^;]+;/m', "\$user   = $userExport;", $content);
     $content = preg_replace('/^\$pass\s*=\s*[^;]+;/m', "\$pass   = $passExport;", $content);
+
+    if ($testUrl !== NULL && $testUrl !== '') {
+      $testUrlExport = var_export($testUrl, TRUE);
+      if (preg_match('/\$testBaseUrl\b/', $content)) {
+        $content = preg_replace('/^\s*\/\/\s*global\s+\$testBaseUrl;/m', 'global $testBaseUrl;', $content);
+        $content = preg_replace('/^\s*(?:\/\/\s*)?\$testBaseUrl\s*=\s*[^;]+;/m', "\$testBaseUrl = $testUrlExport;", $content);
+      }
+      else {
+        $content .= "\nglobal \$testBaseUrl;\n\$testBaseUrl = $testUrlExport;\n";
+      }
+    }
 
     file_put_contents($configFile, $content);
   }

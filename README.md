@@ -14,8 +14,15 @@ As part of this update check (ie. pingback), a number of anonymous information i
 ### Installation
 
 ```
+## Live System
 composer install
 ./bin/pb install --db='mysql://user:pass@127.0.0.1:3307/db'
+```
+
+```
+## Test System
+composer install
+./bin/pb install --db='mysql://user:pass@127.0.0.1:3307/db' --test-url='http://localhost:8000'
 ```
 
 ### CLI: View/edit all releases
