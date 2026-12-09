@@ -33,7 +33,7 @@
   "{extension_advisory_fixed}": "fixed in v{fixVer} on {date}",
   "{extension_advisory_nofix}": "no fix available as of {date}",
 
-  "{message_staleness_warning}": "<small>(<em>Checked at {now}.) &nbsp; {refresh_blurb}</small>",
+  "{message_staleness_warning}": "<small>(<em>Checked at {now}.</em>) &nbsp; {refresh_blurb}</small>",
   "{refresh_now}": "Refresh"
 }
 

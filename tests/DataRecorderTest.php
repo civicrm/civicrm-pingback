@@ -19,7 +19,7 @@ class DataRecorderTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $baseUrl = $testBaseUrl ?? $GLOBALS['testBaseUrl'] ?? null;
+    $baseUrl = $testBaseUrl ?? $GLOBALS['testBaseUrl'] ?? NULL;
     $this->assertNotEmpty($baseUrl, 'testBaseUrl must be defined in config.php');
     $this->testBaseUrl = rtrim($baseUrl, '/');
 
@@ -41,7 +41,7 @@ class DataRecorderTest extends TestCase {
     $this->assertFileExists($postFile);
 
     $rawJson = file_get_contents($postFile);
-    $postData = json_decode($rawJson, true);
+    $postData = json_decode($rawJson, TRUE);
     $this->assertIsArray($postData);
 
     parse_str($postData['content'] ?? '', $params);
@@ -171,15 +171,15 @@ class DataRecorderTest extends TestCase {
     $this->cleanupStatRecord($statId);
   }
 
-  protected function makeRequest(string $method, string $url, ?string $body = null, array $headers = []): array {
+  protected function makeRequest(string $method, string $url, ?string $body = NULL, array $headers = []): array {
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_HEADER, true);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+    curl_setopt($ch, CURLOPT_HEADER, TRUE);
 
     if (strtoupper($method) === 'POST') {
-      curl_setopt($ch, CURLOPT_POST, true);
-      if ($body !== null) {
+      curl_setopt($ch, CURLOPT_POST, TRUE);
+      if ($body !== NULL) {
         curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
       }
     }

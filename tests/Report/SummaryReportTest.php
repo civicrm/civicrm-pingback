@@ -2,7 +2,11 @@
 
 namespace Pingback\Report;
 
+use Pingback\Arrays;
 use Pingback\PingbackSubmission;
+use Pingback\BranchAliases;
+use Pingback\VersionAnalyzer;
+use Pingback\VersionsFile;
 use Symfony\Component\HttpFoundation\Request;
 
 class SummaryReportTest extends \PHPUnit\Framework\TestCase {
@@ -70,23 +74,38 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
   /**
    * @return array
    */
-  public function getVersionNumbers() {
-    return [
-      ['4.5.beta1'],
-      ['4.5.0'],
-      ['4.5.10'],
-      ['4.6.alpha1'],
-      ['4.6.0'],
-      ['4.6.99'],
-      ['4.7.alpha2'],
-      ['4.7.0'],
-      ['4.7.28'],
-      ['5.0.beta1'],
-      ['5.0.0'],
-      ['5.0.1'],
-      ['5.999.beta1'],
-      ['5.999.0'],
+  public static function getVersionNumbers() {
+    $historical = [
+      '4.5.beta1',
+      '4.5.0',
+      '4.5.10',
+      '4.6.alpha1',
+      '4.6.0',
+      '4.6.99',
+      '4.7.alpha2',
+      '4.7.0',
+      '4.7.28',
+      '5.0.beta1',
+      '5.0.0',
+      '5.0.1',
+      '5.999.beta1',
+      '5.999.0',
     ];
+
+    $recent = [];
+    $va = new VersionAnalyzer(VersionsFile::read());
+    foreach (BranchAliases::read() as $branchRole => $branch) {
+      if (in_array($branchRole, ['dev', 'rc'])) {
+        continue;
+      }
+      if ($release = $va->findLatestRelease($branch)) {
+        $recent[] = $release['version'];
+      }
+    }
+
+    $all = array_merge($historical, $recent);
+    $all = array_combine($all, $all);
+    return Arrays::map($all, fn($v) => [$v]);
   }
 
   /**
@@ -113,6 +132,7 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       $this->assertTrue(!empty($msg['title']));
       $this->assertTrue(!empty($msg['message']));
       $this->assertTrue(in_array($msg['severity'], $validSeverities));
+      $this->assertWellFormedHtml($msg['message'], "Message '$msgName' for version $version should be well-formed HTML.");
     }
   }
 
@@ -147,6 +167,7 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       $this->assertStringContainsString('CIVI-CONTRIB-2026-01', $output['extAdvisory']['message']);
       $this->assertStringContainsString('Action Provider', $output['extAdvisory']['message']);
       $this->assertStringContainsString('critical; fixed in v1.204 on 2026-12-02', $output['extAdvisory']['message']);
+      $this->assertWellFormedHtml($output['extAdvisory']['message'], "Message should be well-formed HTML.");
     }
     else {
       $this->assertArrayNotHasKey('extAdvisory', $output);
@@ -158,6 +179,25 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       'v1.200 (vulnerable, <= 1.203)' => ['1.200', TRUE],
       'v1.204 (fixed, at fixVersion)' => ['1.204', FALSE],
     ];
+  }
+
+  protected function assertWellFormedHtml(string $html, string $failureMessage = ''): void {
+    $dom = new \DOMDocument();
+    $previousState = libxml_use_internal_errors(TRUE);
+    libxml_clear_errors();
+
+    $dom->loadHTML('<div>' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+
+    $errors = libxml_get_errors();
+    libxml_clear_errors();
+    libxml_use_internal_errors($previousState);
+
+    $formattedErrors = [];
+    foreach ($errors as $error) {
+      $formattedErrors[] = trim($error->message) . " (line {$error->line}, col {$error->column})";
+    }
+
+    $this->assertEmpty($formattedErrors, $failureMessage . ($formattedErrors ? "\nHTML: " . $html . "\nErrors:\n" . implode("\n", $formattedErrors) : ''));
   }
 
 }

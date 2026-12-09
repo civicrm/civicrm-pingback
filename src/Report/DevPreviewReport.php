@@ -45,6 +45,7 @@ class DevPreviewReport extends ReportBase {
 
   public function handleRequest() {
     $versions = explode(',', $this->request->get('versions', '5.0.0,5.0.beta1,4.7.32,4.7.29,4.6.36,4.6.32,4.5.10'));
+    // TODO: Pick default values of 'versions' based on BranchAliases. (Probably the .0 of each relevant branch.)
 
     $msgs = [];
     foreach ($versions as $version) {
@@ -92,7 +93,7 @@ class DevPreviewReport extends ReportBase {
           '{version}' => htmlentities($version),
           '{msgName}' => htmlentities($msg['name']),
           '{key}' => htmlentities($k),
-          '{value}' => $v,
+          '{value}' => ($k === 'message') ? static::removeScript($v) : $v,
         ]);
       }
       $rows[] = implode('', $fields);
@@ -118,6 +119,12 @@ class DevPreviewReport extends ReportBase {
       }
     }
     return $rows;
+  }
+
+  protected static function removeScript(string $msg): string {
+    // Quick and dirty. Would be very wrong for untrusted data. We have a very narrow set of self-generated values to handle.
+    $result = preg_replace(';\<script.*?\</script\>;si', '&lt;SCRIPT&gt;', $msg);
+    return $result;
   }
 
 }
