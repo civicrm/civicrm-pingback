@@ -24,7 +24,8 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
     $request = Request::create('http://localhost/?' . $getArgs);
     $response = DevPreviewReport::run($request);
     $expectHtml = file_get_contents($this->createPath($expectHtmlFile));
-    $this->assertEquals($expectHtml, $response->getContent());
+    $actualHtml = static::normalizeDateTime($response->getContent());
+    $this->assertEquals($expectHtml, $actualHtml);
   }
 
   /**
@@ -76,6 +77,12 @@ class DevPreviewReportTest extends \PHPUnit\Framework\TestCase {
 
   protected function createPath($file) {
     return __DIR__ . DIRECTORY_SEPARATOR . $file;
+  }
+
+  protected function normalizeDateTime(string $blob): string {
+    $blob = preg_replace('/\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d/', 'YYYY-MM-DD HH:MM:SS', $blob);
+    $blob = preg_replace('/\d\d\d\d-\d\d-\d\d \d\d:\d\d/', 'YYYY-MM-DD HH:MM', $blob);
+    return $blob;
   }
 
 }

@@ -60,7 +60,7 @@ class ExtensionAdvisoryTest extends TestCase {
     $this->assertStringContainsString('<li><a href="https://civicrm.org/advisory/civi-contrib-2026-06" target="_blank">CIVI-CONTRIB-2026-06</a>: Search Action Designer (<em>moderately critical; fixed in v3.0.5 on 2026-12-02</em>)</li>', $html);
     $this->assertStringNotContainsString('CIVI-CONTRIB-2026-02', $html);
     $this->assertStringContainsString('<p>These extensions have been used recently on your system. Please review pending updates or take other steps to limit the effect.</p>', $html);
-    $this->assertStringContainsString('In most systems, it updates every 3 days.', $html);
+    $this->assertMatchesRegularExpression('/Checked at \d\d\d\d-\d\d/', $html);
   }
 
   public function testCreateMessagesNoMatchingAdvisories() {
