@@ -29,7 +29,12 @@ $clearCache = 'echo "FIXME: Define clearCache options in config.php"';
 // global $testBaseUrl;
 // $testBaseUrl = 'https://FIXME.example.com';
 
-// # When developing on localhost, you may want to simulate an interesting IP to ensure that GeoIP lookup works.
-// if (!isset($_SERVER['REMOTE_ADDR']) || $_SERVER['REMOTE_ADDR'] === '127.0.0.1') {
-//   $_SERVER['REMOTE_ADDR'] = gethostbyname('civicrm.org');
-// }
+# When developing on localhost, you may want to simulate an interesting IP to ensure that GeoIP lookup works.
+if (!isset($_SERVER['REMOTE_ADDR']) || $_SERVER['REMOTE_ADDR'] === '127.0.0.1') {
+  if (!empty($GLOBALS['testBaseUrl'])) {
+    $testHost = parse_url($GLOBALS['testBaseUrl'], PHP_URL_HOST);
+    if ($testHost === 'localhost' || $testHost === '127.0.0.1' || preg_match(';local\.civi\.bid$;', $testHost)) {
+      $_SERVER['REMOTE_ADDR'] = gethostbyname('civicrm.org');
+    }
+  }
+}
