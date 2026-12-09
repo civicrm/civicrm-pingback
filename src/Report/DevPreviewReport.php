@@ -45,6 +45,7 @@ class DevPreviewReport extends ReportBase {
 
   public function handleRequest() {
     $versions = explode(',', $this->request->get('versions', '5.0.0,5.0.beta1,4.7.32,4.7.29,4.6.36,4.6.32,4.5.10'));
+    // TODO: Pick default values of 'versions' based on BranchAliases. (Probably the .0 of each relevant branch.)
 
     $msgs = [];
     foreach ($versions as $version) {
