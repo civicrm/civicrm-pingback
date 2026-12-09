@@ -44,7 +44,7 @@ class UpgradeMessage implements MessageInterface {
           'name' => 'upgrade',
           'severity' => 'warning',
           'title' => $e->ts('{branch_eol_title}'),
-          'message' => $e->ts('{branch_eol_message}', $tsVars),
+          'message' => $e->ts('{branch_eol_message}', $tsVars) . Widget::stalenessWarning($this->pingback->getVersion(), $e),
         ];
         $this->checkLaterSecurity($result, $tsVars, TRUE);
         break;
@@ -54,7 +54,7 @@ class UpgradeMessage implements MessageInterface {
           'name' => 'upgrade',
           'severity' => 'warning',
           'title' => $e->ts('{branch_deprecated_title}'),
-          'message' => $e->ts('{branch_deprecated_message}', $tsVars),
+          'message' => $e->ts('{branch_deprecated_message}', $tsVars) . Widget::stalenessWarning($this->pingback->getVersion(), $e),
         ];
         $this->checkLaterSecurity($result, $tsVars);
         break;
@@ -65,7 +65,7 @@ class UpgradeMessage implements MessageInterface {
           'name' => 'upgrade',
           'severity' => 'notice',
           'title' => $e->ts('{branch_stable_title}'),
-          'message' => $e->ts('{branch_stable_message}', $tsVars),
+          'message' => $e->ts('{branch_stable_message}', $tsVars) . Widget::stalenessWarning($this->pingback->getVersion(), $e),
         ];
         break;
     }
