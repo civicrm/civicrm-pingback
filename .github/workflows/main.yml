@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pingback_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    strategy:
+      matrix:
+        include:
+          - php: '8.1'
+            phpunit: '9'
+          - php: '8.2'
+            phpunit: '9'
+          - php: '8.3'
+            phpunit: '9'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, pdo_mysql, curl, mbstring
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Start web server
+        run: php -S 127.0.0.1:8000 -t . &
+
+      - name: Install Pingback configuration and database
+        run: bin/pb install --db='mysql://root:root@127.0.0.1:3306/pingback_test' --test-url='http://127.0.0.1:8000'
+
+      - name: PHPUnit Tests
+        uses: php-actions/phpunit@v3
+        with:
+          configuration: phpunit.xml.dist
+          version: ${{ matrix.phpunit }}
+          php_version: ${{ matrix.php }}
+          php_extensions: mysqli pdo_mysql curl mbstring
