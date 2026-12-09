@@ -113,4 +113,3 @@ class InstallCommandTest extends TestCase {
   }
 
 }
-
