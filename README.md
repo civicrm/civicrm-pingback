@@ -48,9 +48,11 @@ The `stable.php` is the primary end-point for pingbacks and version-checks.
 
 Different versions of CiviCRM expect the response to be in different formats. The `format` parameter allows the requester to indicate the response:
 
-* __No format__ (deprecated): Returns a textual string with the current stable release. (This was used up until early/mid 4.x's.)
-* __format=json__ (deprecated): Returns a JSON document with a list of versions and their release-dates (This was introduced in mid 4.x.')
-* __format=summary__: Returns a JSON document with a list of *messages* summarizing the upgrade situation. (This was introduced in 5.x.)
+| Name | CiviCRM Version | Description
+| -- | -- | -- |
+| __No Format__ (deprecated) | 2.1 - 4.5 | Returns a textual string with the current stable release.
+| __format=json__ (deprecated) | 4.6 - 5.0 | Returns a JSON document with a list of versions and their release-dates.
+| __format=summary__ | 5.1 - Current | Returns a JSON document with a list of *messages* summarizing the upgrade situation.
 
 All variants accept additional parameters with technical details and statistics about the requester's deployment. For example:
 
@@ -61,12 +63,21 @@ All variants accept additional parameters with technical details and statistics 
 * `MySQL`: MySQL version
 * (*See `CRM_Utils_VersionCheck` for more complete listing *)
 
-## Development: Testing
+## Connect to development instance
+
+After installing a local instance of `civicrm-pingback`, you can instruct your CiviCRM instance to connect to it. For example:
+
+```diff
+-  public $pingbackUrl = 'https://latest.civicrm.org/stable.php?format=summary';
++  public $pingbackUrl = 'http://pingback.local.civi.bid:8001/stable.php?format=summary';
+```
+
+## Development: Unit tests
 
 Tests are implemented in PHPUnit. To run all tests, simply call phpunit without any arguments:
 
 ```
-phpunit4
+phpunit9
 ```
 
 ## Development: Working with the summary report
