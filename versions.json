@@ -3001,6 +3001,11 @@
                 "version": "6.21.1",
                 "date": "2026-12-04",
                 "message": "Fix recent regressions CiviEvent, CiviContribute, CiviMail backend, page-footers, and certain forms on WordPress."
+            },
+            {
+                "version": "6.21.2",
+                "date": "2026-12-08",
+                "message": "Fix recent regressions in CiviEvent, CiviContribute, i18n support, Standalone, Profiles, Print Document screen and Menu."
             }
         ]
     }
