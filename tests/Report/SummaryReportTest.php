@@ -95,7 +95,7 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
     $recent = [];
     $va = new VersionAnalyzer(VersionsFile::read());
     foreach (BranchAliases::read() as $branchRole => $branch) {
-      if ($branch === 'master' || $branch === 'rc') {
+      if (in_array($branchRole, ['dev', 'rc'])) {
         continue;
       }
       if ($release = $va->findLatestRelease($branch)) {
@@ -132,6 +132,7 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       $this->assertTrue(!empty($msg['title']));
       $this->assertTrue(!empty($msg['message']));
       $this->assertTrue(in_array($msg['severity'], $validSeverities));
+      $this->assertWellFormedHtml($msg['message'], "Message '$msgName' for version $version should be well-formed HTML.");
     }
   }
 
@@ -166,6 +167,7 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       $this->assertStringContainsString('CIVI-CONTRIB-2026-01', $output['extAdvisory']['message']);
       $this->assertStringContainsString('Action Provider', $output['extAdvisory']['message']);
       $this->assertStringContainsString('critical; fixed in v1.204 on 2026-12-02', $output['extAdvisory']['message']);
+      $this->assertWellFormedHtml($output['extAdvisory']['message'], "Message should be well-formed HTML.");
     }
     else {
       $this->assertArrayNotHasKey('extAdvisory', $output);
@@ -177,6 +179,25 @@ class SummaryReportTest extends \PHPUnit\Framework\TestCase {
       'v1.200 (vulnerable, <= 1.203)' => ['1.200', TRUE],
       'v1.204 (fixed, at fixVersion)' => ['1.204', FALSE],
     ];
+  }
+
+  protected function assertWellFormedHtml(string $html, string $failureMessage = ''): void {
+    $dom = new \DOMDocument();
+    $previousState = libxml_use_internal_errors(TRUE);
+    libxml_clear_errors();
+
+    $dom->loadHTML('<div>' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+
+    $errors = libxml_get_errors();
+    libxml_clear_errors();
+    libxml_use_internal_errors($previousState);
+
+    $formattedErrors = [];
+    foreach ($errors as $error) {
+      $formattedErrors[] = trim($error->message) . " (line {$error->line}, col {$error->column})";
+    }
+
+    $this->assertEmpty($formattedErrors, $failureMessage . ($formattedErrors ? "\nHTML: " . $html . "\nErrors:\n" . implode("\n", $formattedErrors) : ''));
   }
 
 }
