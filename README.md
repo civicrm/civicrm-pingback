@@ -5,10 +5,11 @@ This repository contains the files used for the https://latest.civicrm.org websi
 
 As part of this update check (ie. pingback), a number of anonymous information is collected on the CiviCRM instance (see https://github.com/civicrm/civicrm-core/blob/master/CRM/Utils/VersionCheck.php). This information is stored in the stats database, and used notably for the CiviCRM statistics (see https://stats.civicrm.org). 
 
-Requirements:
-- a recent version of PHP with the mysqli extension enabled
-- a copy of the GeoLite2 Country database, available at http://dev.maxmind.com/geoip/geoip2/geolite2/, stored at: /usr/share/GeoIP/GeoLite2-Country.mmdb
-- a script to regularely update the GeoIP database - such as https://github.com/maxmind/geoipupdate or a much simpler shell script
+### Requirements
+
+- PHP 8.1+
+- (_Optional_) A copy of the GeoLite2 Country database (available at http://dev.maxmind.com/geoip/geoip2/geolite2/; copied to `../country.mmdb`)
+- (_Optional_) A script to regularely update the GeoIP database (such as https://github.com/maxmind/geoipupdate)
 
 ### Installation
 
@@ -51,8 +52,8 @@ Different versions of CiviCRM expect the response to be in different formats. Th
 | Name | CiviCRM Version | Description
 | -- | -- | -- |
 | __No Format__ (deprecated) | 2.1 - 4.5 | Returns a textual string with the current stable release.
-| __format=json__ (deprecated) | 4.6 - 5.0 | Returns a JSON document with a list of versions and their release-dates.
-| __format=summary__ | 5.1 - Current | Returns a JSON document with a list of *messages* summarizing the upgrade situation.
+| __`?format=json`__ (deprecated) | 4.6 - 5.0 | Returns a JSON document with a list of versions and their release-dates.
+| __`?format=summary`__ | 5.1 - Current | Returns a JSON document with a list of *messages* summarizing the upgrade situation.
 
 All variants accept additional parameters with technical details and statistics about the requester's deployment. For example:
 
