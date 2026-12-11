@@ -47,5 +47,13 @@ return [
     "affectVersion" => [["BETWEEN", "3.0.0", "3.0.4"]],
     "fixVersion" => ["3.0.5"],
     "publicationDate" => "2026-12-02"
-  ]
+  ],
+  "CIVI-CONTRIB-2026-07" => [                                                                                                                                            
+    "extensionKey" => "nz.co.fuzion.notificationlog",                                                                                                                    
+    "extensionTitle" => "Retry payment processor notifications",                                                                                                         
+    "securityRisk" => "Less Critical",                                                                                                                                   
+    "affectVersion" => [["<=", "1.3"]],                                                                                                                                  
+    "fixVersion" => ["1.4"],                                                                                                                                             
+    "publicationDate" => "2026-12-02"                                                                                                                                    
+  ],
 ];
