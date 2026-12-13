@@ -89,7 +89,7 @@ class ExtensionAdvisories {
   }
 
   public static function checkAdvisory(string $advisoryId, array $advisory): string {
-    if (!preg_match('/^CIVI-(CONTRIB|SA)-\d{4}-\d{2}$/', $advisoryId)) {
+    if (!preg_match('/^CIVI-(?:CONTRIB-\d{4}-\d{2}|SA-\d{4}-(?:\d{2}|[23456789CFGHJMPQRVWX]{3}-[23456789CFGHJMPQRVWX]{3}))$/', $advisoryId)) {
       return 'invalid-id';
     }
     if (empty($advisory['extensionKey']) || !is_string($advisory['extensionKey'])) {
