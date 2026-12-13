@@ -56,4 +56,28 @@ return [
     "fixVersion" => ["1.4"],                                                                                                                                             
     "publicationDate" => "2026-12-02"                                                                                                                                    
   ],
+  "CIVI-SA-2026-528-XVQ" => [
+    "extensionKey" => "ckeditor5",
+    "extensionTitle" => "CKEditor 5",
+    "securityRisk" => "Critical",
+    "affectVersion" => [["<", "1.8"]],
+    "fixVersion" => ["1.8"],
+    "publicationDate" => "2026-12-11"
+  ],
+  "CIVI-SA-2026-XRM-QJV" => [
+    "extensionKey" => "ckeditor5-extras",
+    "extensionTitle" => "CKEditor 5 Extras (Deprecated)",
+    "securityRisk" => "Critical",
+    "affectVersion" => [["<", "1.2.0"]],
+    "fixVersion" => ["1.2.0"],
+    "publicationDate" => "2026-12-11"
+  ],
+  "CIVI-SA-2026-3JM-7W4" => [
+    "extensionKey" => "summernote",
+    "extensionTitle" => "Summernote WYSIWYG editor",
+    "securityRisk" => "Critical",
+    "affectVersion" => [["<", "1.6.3"]],
+    "fixVersion" => ["1.6.3"],
+    "publicationDate" => "2026-11-24"
+  ],
 ];
