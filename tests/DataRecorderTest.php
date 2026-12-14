@@ -171,6 +171,40 @@ class DataRecorderTest extends TestCase {
     $this->cleanupStatRecord($statId);
   }
 
+  public function testRequestsWithOnlyOneIdentifierAreFloodControlled(): void {
+    foreach (['sid', 'hash'] as $identifier) {
+      $value = $identifier === 'sid' ? 'test_sid_' . bin2hex(random_bytes(10)) : md5(random_bytes(10));
+      $params = [
+        $identifier => $value,
+        'uf' => 'Standalone',
+        'version' => '6.16.5',
+      ];
+      $url = $this->testBaseUrl . '/stable.php?format=json';
+      $postBody = http_build_query($params);
+
+      try {
+        for ($i = 0; $i < 2; $i++) {
+          $response = $this->makeRequest('POST', $url, $postBody, ['Content-Type: application/x-www-form-urlencoded']);
+          $this->assertSame(200, $response['statusCode']);
+          json_decode($response['body'], TRUE, 512, JSON_THROW_ON_ERROR);
+        }
+
+        $stmt = $this->pdo->prepare("SELECT id FROM stats WHERE `$identifier` = :identifier");
+        $stmt->execute([':identifier' => $value]);
+        $stat = $stmt->fetch();
+        $this->assertNotEmpty($stat, "A request identified by {$identifier} should be recorded");
+        $this->assertFalse($stmt->fetch(), "A duplicate request identified by {$identifier} should be blocked");
+      }
+      finally {
+        $stmt = $this->pdo->prepare("SELECT id FROM stats WHERE `$identifier` = :identifier");
+        $stmt->execute([':identifier' => $value]);
+        while ($stat = $stmt->fetch()) {
+          $this->cleanupStatRecord((int) $stat['id']);
+        }
+      }
+    }
+  }
+
   protected function makeRequest(string $method, string $url, ?string $body = NULL, array $headers = []): array {
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $url);

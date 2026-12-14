@@ -67,20 +67,78 @@ function verbose_log($message) {
  * @return bool - true if this site hasn't pinged us today
  */
 function flood_control_check() {
-  $link = \Pingback\SQL::link();
-  $sid = !empty($_REQUEST['sid']) ? $_REQUEST['sid'] : 'EMPTYSID';
-  $sql = "SELECT id, time FROM `stats`
-    WHERE (`hash` = '" . mysqli_real_escape_string($link, $_REQUEST['hash']) . "' OR `sid` = '" . mysqli_real_escape_string($link, $sid) . "')
-    AND `time` > '" . date_format(date_create('-1 day'), 'Y-m-d H:i:s') . "'
-    ORDER BY time DESC
-    LIMIT 1";
-  $res = mysqli_query($link, $sql);
-  if (mysqli_num_rows($res)) {
-    $row = $res->fetch_assoc();
-    error_log("Failed flood_control_check: {$_SERVER['REMOTE_ADDR']}, hash={$_REQUEST['hash']}, sid={$sid}, stat ID={$row['id']}, time={$row['time']}");
+  $stmt = NULL;
+  try {
+    $link = \Pingback\SQL::link();
+    if (!$link) {
+      throw new \RuntimeException('Database connection unavailable');
+    }
+
+    $hash = isset($_REQUEST['hash']) && is_scalar($_REQUEST['hash']) ? (string) $_REQUEST['hash'] : NULL;
+    $sid = isset($_REQUEST['sid']) && is_scalar($_REQUEST['sid']) ? (string) $_REQUEST['sid'] : NULL;
+    $hash = $hash !== '' ? $hash : NULL;
+    $sid = $sid !== '' ? $sid : NULL;
+    if ($hash === NULL && $sid === NULL) {
+      throw new \InvalidArgumentException('No valid site identifier provided');
+    }
+
+    $conditions = [];
+    if ($hash !== NULL) {
+      $conditions[] = '`hash` = ?';
+    }
+    if ($sid !== NULL) {
+      $conditions[] = '`sid` = ?';
+    }
+    $sql = "SELECT `id`, `time` FROM `stats`
+      WHERE (" . implode(' OR ', $conditions) . ")
+      AND `time` > ?
+      ORDER BY `time` DESC
+      LIMIT 1";
+
+    $stmt = mysqli_prepare($link, $sql);
+    if (!$stmt) {
+      throw new \RuntimeException(mysqli_error($link));
+    }
+    $cutoff = date_format(date_create('-1 day'), 'Y-m-d H:i:s');
+    if ($hash !== NULL && $sid !== NULL) {
+      $bound = mysqli_stmt_bind_param($stmt, 'sss', $hash, $sid, $cutoff);
+    }
+    elseif ($hash !== NULL) {
+      $bound = mysqli_stmt_bind_param($stmt, 'ss', $hash, $cutoff);
+    }
+    else {
+      $bound = mysqli_stmt_bind_param($stmt, 'ss', $sid, $cutoff);
+    }
+    if (!$bound || !mysqli_stmt_execute($stmt) || !mysqli_stmt_store_result($stmt)) {
+      throw new \RuntimeException(mysqli_stmt_error($stmt));
+    }
+
+    if (mysqli_stmt_num_rows($stmt)) {
+      $statId = NULL;
+      $statTime = NULL;
+      if (!mysqli_stmt_bind_result($stmt, $statId, $statTime) || !mysqli_stmt_fetch($stmt)) {
+        throw new \RuntimeException(mysqli_stmt_error($stmt));
+      }
+      $requestInfo = json_encode([
+        'remoteAddr' => $_SERVER['REMOTE_ADDR'] ?? NULL,
+        'hash' => $hash,
+        'sid' => $sid,
+      ], JSON_INVALID_UTF8_SUBSTITUTE);
+      error_log("Failed flood_control_check: {$requestInfo}, stat ID={$statId}, time={$statTime}");
+      mysqli_stmt_close($stmt);
+      return FALSE;
+    }
+
+    mysqli_stmt_close($stmt);
+    return TRUE;
+  }
+  catch (\Throwable $e) {
+    if ($stmt instanceof \mysqli_stmt) {
+      mysqli_stmt_close($stmt);
+    }
+    error_log('Failed flood_control_check: ' . $e->getMessage());
     return FALSE;
   }
-  return TRUE;
 }
 
 /**
