@@ -48,7 +48,7 @@ return [
     "fixVersion" => ["3.0.5"],
     "publicationDate" => "2026-12-02"
   ],
-  "CIVI-CONTRIB-2026-07" => [                                                                                                                                            
+  "CIVI-CONTRIB-2026-VHQ-FFC" => [
     "extensionKey" => "nz.co.fuzion.notificationlog",                                                                                                                    
     "extensionTitle" => "Retry payment processor notifications",                                                                                                         
     "securityRisk" => "Less Critical",                                                                                                                                   
@@ -56,7 +56,7 @@ return [
     "fixVersion" => ["1.4"],                                                                                                                                             
     "publicationDate" => "2026-12-02"                                                                                                                                    
   ],
-  "CIVI-SA-2026-528-XVQ" => [
+  "CIVI-CONTRIB-2026-528-XVQ" => [
     "extensionKey" => "ckeditor5",
     "extensionTitle" => "CKEditor 5",
     "securityRisk" => "Critical",
@@ -64,7 +64,7 @@ return [
     "fixVersion" => ["1.8"],
     "publicationDate" => "2026-12-11"
   ],
-  "CIVI-SA-2026-XRM-QJV" => [
+  "CIVI-CONTRIB-2026-XRM-QJV" => [
     "extensionKey" => "ckeditor5-extras",
     "extensionTitle" => "CKEditor 5 Extras (Deprecated)",
     "securityRisk" => "Critical",
@@ -72,12 +72,20 @@ return [
     "fixVersion" => ["1.2.0"],
     "publicationDate" => "2026-12-11"
   ],
-  "CIVI-SA-2026-3JM-7W4" => [
+  "CIVI-CONTRIB-2026-3JM-7W4" => [
     "extensionKey" => "summernote",
     "extensionTitle" => "Summernote WYSIWYG editor",
     "securityRisk" => "Critical",
     "affectVersion" => [["<", "1.6.3"]],
     "fixVersion" => ["1.6.3"],
     "publicationDate" => "2026-11-24"
+  ],
+  "CIVI-CONTRIB-2026-3JM-7W4" => [
+    "extensionKey" => "zapier",
+    "extensionTitle" => "Zapier",
+    "securityRisk" => "Critical",
+    "affectVersion" => [["<", "1.1"]],
+    "fixVersion" => ["1.1"],
+    "publicationDate" => "2026-12-16"
   ],
 ];
