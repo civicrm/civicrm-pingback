@@ -3006,6 +3006,11 @@
                 "version": "6.21.2",
                 "date": "2026-12-08",
                 "message": "Fix recent regressions in CiviEvent, CiviContribute, i18n support, Standalone, Profiles, Print Document screen and Menu."
+            },
+            {
+                "version": "6.21.3",
+                "date": "2026-12-16",
+                "message": "Fix recent regressions in Quick Search, CiviEvent, CiviMember renewals, extension localization, and more."
             }
         ]
     }
