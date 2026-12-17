@@ -80,4 +80,12 @@ return [
     "fixVersion" => ["1.6.3"],
     "publicationDate" => "2026-11-24"
   ],
+  "CIVI-CONTRIB-2026-3JM-7W4" => [
+    "extensionKey" => "zapier",
+    "extensionTitle" => "Zapier",
+    "securityRisk" => "Critical",
+    "affectVersion" => [["<", "1.1"]],
+    "fixVersion" => ["1.1"],
+    "publicationDate" => "2026-12-16"
+  ],
 ];
