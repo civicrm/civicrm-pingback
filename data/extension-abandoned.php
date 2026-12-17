@@ -5,4 +5,10 @@ return [
   'com.klangsoft.extreadme' => [
     'title' => 'Extension README',
   ],
+  'com.aghstrategies.smartystreets' => [
+    'title' => 'SmartyStreets to CiviCRM',
+  ],
+  'com.aghstrategies.popemployer' => [
+    'title' => 'Populate Employer',
+  ],
 ];
